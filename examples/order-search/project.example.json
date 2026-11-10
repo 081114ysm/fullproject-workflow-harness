@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "configured": true,
+  "project": "Local order search fixture",
+  "integrationBranch": "main",
+  "defaultBranch": "main",
+  "branchPrefix": "codex/",
+  "reviewMode": "self",
+  "requireLiveApi": true,
+  "requireCi": false,
+  "approval": { "plan": true, "pr": true },
+  "github": { "enabled": false },
+  "qa": { "automationRequired": true },
+  "checks": {
+    "api-integration": { "argv": ["node", "--test", "orders.test.mjs"], "cwd": "api", "timeoutMs": 30000 },
+    "db-migration": { "argv": ["node", "--test", "migration.test.mjs"], "cwd": "db", "timeoutMs": 30000 }
+  },
+  "scope": {
+    "commonChecks": [],
+    "areas": {
+      "web": { "paths": ["web/", "qa/"], "checks": [], "browser": true },
+      "api": { "paths": ["api/", "db/"], "checks": ["api-integration"] },
+      "db": { "paths": ["db/"], "checks": ["db-migration"] }
+    }
+  },
+  "context": { "viewports": [320, 1024] }
+}

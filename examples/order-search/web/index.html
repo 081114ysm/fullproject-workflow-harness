@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order search fixture</title>
+<main>
+  <h1>Order search</h1>
+  <form>
+    <label>Order reference <input name="q" required maxlength="40"></label>
+    <button>Search</button>
+  </form>
+  <output data-testid="result" aria-live="polite">Enter a reference</output>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const output = document.querySelector('output');
+  const button = form.querySelector('button');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const params = new URLSearchParams(new FormData(form));
+    button.disabled = true;
+    output.textContent = 'Searching';
+    try {
+      const response = await fetch('/api/orders?' + params);
+      if (!response.ok) throw new Error('Search failed');
+      const { orders } = await response.json();
+      output.textContent = orders.length ? orders.join(', ') : 'No orders found';
+    } catch {
+      output.textContent = 'Could not search. Try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</html>

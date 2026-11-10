@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "project": "실제 프로젝트 이름으로 변경",
+  "configured": false,
+  "integrationBranch": "main",
+  "defaultBranch": "main",
+  "branchPrefix": "codex/",
+  "reviewMode": "self",
+  "requireLiveApi": true,
+  "requireCi": true,
+  "github": {
+    "enabled": true,
+    "repository": "소유자/저장소명",
+    "requiredChecks": [{ "name": "실제 CI 체크 이름", "app": "github-actions" }]
+  },
+  "qa": { "automationRequired": true },
+  "codeRabbit": { "required": false },
+  "approval": { "plan": true, "pr": true },
+  "checks": {
+    "lint": { "argv": ["npm", "run", "lint"], "cwd": ".", "timeoutMs": 120000 },
+    "web-build": { "argv": ["npm", "run", "build"], "cwd": "apps/web", "timeoutMs": 180000 },
+    "api-integration": { "argv": ["npm", "run", "test:integration"], "cwd": "apps/api", "timeoutMs": 180000 },
+    "db-migration": { "argv": ["npm", "run", "test:migration"], "cwd": ".", "timeoutMs": 180000 }
+  },
+  "scope": {
+    "commonChecks": ["lint"],
+    "areas": {
+      "web": { "paths": ["apps/web/", "packages/contracts/", "qa/"], "checks": ["web-build"], "browser": true },
+      "api": { "paths": ["apps/api/", "packages/contracts/", "db/"], "checks": ["api-integration"] },
+      "db": { "paths": ["db/"], "checks": ["db-migration"] },
+      "shared": {
+        "paths": ["package.json", "package-lock.json", ".github/", "project-harness.config.json"],
+        "checks": ["web-build", "api-integration", "db-migration"],
+        "browser": true
+      },
+      "docs": { "paths": ["README.md", "docs/"], "checks": [] }
+    }
+  },
+  "context": { "viewports": [320, 768, 1280] }
+}

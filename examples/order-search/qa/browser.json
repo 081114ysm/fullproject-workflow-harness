@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "baseUrl": "http://127.0.0.1:4317",
+  "timeoutMs": 3500,
+  "cases": [
+    {
+      "id": "ac-01-order-search",
+      "area": "journey",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "fill", "locator": { "label": "Order reference" }, "value": "ORDER" },
+        { "action": "click", "locator": { "role": "button", "name": "Search" } },
+        { "action": "text", "locator": { "testId": "result" }, "value": "ORDER-101" }
+      ]
+    },
+    {
+      "id": "ac-02-empty-other-account",
+      "area": "states",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "fill", "locator": { "label": "Order reference" }, "value": "ORDER-102" },
+        { "action": "click", "locator": { "role": "button", "name": "Search" } },
+        { "action": "text", "locator": { "testId": "result" }, "value": "No orders found" }
+      ]
+    },
+    {
+      "id": "ac-03-keyboard",
+      "area": "keyboard",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "press", "key": "Tab" },
+        { "action": "focus", "locator": { "label": "Order reference" } }
+      ]
+    }
+  ],
+  "api": {
+    "expect": "live",
+    "rules": [{
+      "id": "order-search-api",
+      "origin": "http://127.0.0.1:4317",
+      "pathPrefix": "/api/orders",
+      "source": "live",
+      "proof": { "name": "x-api-mode", "value": "sqlite-orders" },
+      "required": true
+    }]
+  }
+}

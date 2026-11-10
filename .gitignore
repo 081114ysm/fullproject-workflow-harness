@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+.project-workflow/.lock/
+.project-workflow/runtime/
+.project-workflow/**/*.log
