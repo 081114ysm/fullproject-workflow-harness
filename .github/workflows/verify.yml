@@ -19,6 +19,10 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    container:
+      # Keep the browser binaries on the same version as package-lock.json.
+      image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,10 +32,4 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Install Chromium system dependencies
-        timeout-minutes: 4
-        run: npx playwright install-deps chromium
-      - name: Download Chromium headless shell
-        timeout-minutes: 4
-        run: npx playwright install chromium --only-shell
       - run: npm run test:browser
