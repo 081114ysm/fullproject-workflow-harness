@@ -17,7 +17,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm run verify
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,5 +28,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        timeout-minutes: 4
+        run: npx playwright install-deps chromium
+      - name: Download Chromium headless shell
+        timeout-minutes: 4
+        run: npx playwright install chromium --only-shell
       - run: npm run test:browser
