@@ -830,3 +830,47 @@ test('brief에서 긴 범위 오류를 줄여도 전체 오류와 ready 차단�
   assert.match(JSON.parse(f.ok('status', '--compact')).requirements.blockers.join('\n'), /unknown-9-new-source-file.js/);
   f.bad(/매핑되지 않은 변경/, 'run', 'all', '--compact');
 });
+
+test('영역 문서와 프로젝트 선호는 이유·해시로 선택하고 변경 시 증거를 만료시킨다', t => {
+  const f = scopedFixture(t);
+  f.config.scope.areas.api.references = ['docs/api-contract.md'];
+  f.config.scope.areas.db.references = ['docs/db-contract.md'];
+  f.config.scope.areas.api.paths.push('docs/api-contract.md');
+  f.config.context.profile = 'docs/work-profile.md';
+  f.write('project-harness.config.json', f.config);
+  f.write('docs/api-contract.md', 'API contract v1');
+  f.write('docs/db-contract.md', 'DB contract');
+  f.write('docs/work-profile.md', 'Reviewed project preferences');
+  f.git('add', '.'); f.git('commit', '-m', 'test: configure context');
+  f.git('branch', '-f', 'main', 'HEAD');
+  startScoped(f, 'api');
+  const first = JSON.parse(f.ok('brief'));
+  assert(first.read.project.includes('docs/api-contract.md'));
+  assert(first.read.project.includes('docs/work-profile.md'));
+  assert(!first.read.project.includes('docs/db-contract.md'));
+  const reference = first.context.find(file => file.path === 'docs/api-contract.md');
+  assert.deepEqual(reference.reasons, ['api 영역 계약']);
+  assert.match(reference.sha256, /^[a-f0-9]{64}$/);
+  f.ok('run', 'all', '--compact');
+  f.write('docs/api-contract.md', 'API contract v2');
+  const second = JSON.parse(f.ok('brief'));
+  assert.notEqual(second.context.find(file => file.path === reference.path).sha256, reference.sha256);
+  assert(second.checks.pending.every(check => check.status === 'stale'));
+  fs.unlinkSync(path.join(f.root, reference.path));
+  assert.equal(JSON.parse(f.ok('brief')).context.find(file => file.path === reference.path).unavailable, true);
+  f.bad(/계약·선호 파일 필요/, 'run', 'all', '--compact');
+});
+
+test('설정은 참조 문서의 탈출 경로·무시된 파일·심볼릭 링크를 거부한다', t => {
+  const f = scopedFixture(t);
+  f.config.scope.areas.api.references = ['../secret.md'];
+  assert.throws(() => validateConfig(f.config), /references/);
+  f.config.scope.areas.api.references = ['docs/api-contract.md'];
+  f.write('project-harness.config.json', f.config);
+  f.write('docs/api-contract.md', 'contract');
+  f.write('.gitignore', 'docs/api-contract.md\n');
+  f.bad(/계약·선호 파일 필요/, 'configure', '--from', 'project-harness.config.json');
+  fs.unlinkSync(path.join(f.root, 'docs/api-contract.md'));
+  fs.symlinkSync(path.join(f.root, 'app.js'), path.join(f.root, 'docs/api-contract.md'));
+  f.bad(/계약·선호 파일 필요/, 'configure', '--from', 'project-harness.config.json');
+});

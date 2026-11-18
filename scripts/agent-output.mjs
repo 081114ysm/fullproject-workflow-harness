@@ -13,7 +13,7 @@ const STAGE_DOCS = {
 };
 
 /** 상태 원문을 복제하지 않고 현재 작업의 미완료 항목과 읽을 경로를 안내한다. */
-export function featureBrief(status, config) {
+export function featureBrief(status, config, context) {
   if (!status.configured) return { configured: false, config: status.config, next: '프로젝트 설정', read: { bundle: ['docs/rules/project-setup.md'] } };
   if (status.active === false) return { active: false, branch: status.branch, next: '기능 착수 또는 restore', read: { bundle: ['docs/rules/agent-cycle.md'] } };
 
@@ -22,6 +22,7 @@ export function featureBrief(status, config) {
   const blockers = [
     ...(status.actualBranch ? [`작업 브랜치 불일치. ${status.branch}에서 재개`] : []),
     ...scopeBlockers,
+    ...(context?.blockers || []),
     ...(!status.hasPlan ? ['기획서 파일 없음'] : []),
   ];
   const docs = [...STAGE_DOCS[status.stage]];
@@ -38,6 +39,7 @@ export function featureBrief(status, config) {
   }
   if (status.stage === 'ready' && config.github?.enabled) docs.push('docs/rules/github.md');
   if (status.stage === 'pr' && config.codeRabbit?.required) docs.push('docs/adapters/coderabbit.md');
+  if (status.stage === 'qa' && Object.hasOwn(status.evidence, 'browser')) docs.push('docs/rules/browser-qa.md');
 
   return {
     id: status.id, stage: status.stage, branch: status.branch, next: blockers.length ? '차단 사유 해결' : next,
@@ -49,7 +51,8 @@ export function featureBrief(status, config) {
     evidence: status.evidence,
     blockers: blockers.slice(0, 5).map(reason => reason.length > 300 ? reason.slice(0, 300) + '…' : reason),
     ...(blockers.length > 5 || blockers.some(reason => reason.length > 300) ? { blockersTruncated: true } : {}),
-    read: { project: [status.plan, ...(['qa', 'ready', 'pr'].includes(status.stage) ? [status.qaReport] : [])], bundle: docs },
+    read: { project: context ? context.files.map(file => file.path) : [status.plan, ...(['qa', 'ready', 'pr'].includes(status.stage) ? [status.qaReport] : [])], bundle: docs },
+    ...(context ? { context: context.files } : {}),
     details: 'status --compact',
   };
 }

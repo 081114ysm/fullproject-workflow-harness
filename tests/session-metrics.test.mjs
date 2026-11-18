@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { aggregateRuns, sessionMetrics } from '../scripts/session-metrics.mjs';
+
+const stream = usage => [
+  { type: 'thread.started', thread_id: 'synthetic-session' },
+  { type: 'item.completed', item: { type: 'command_execution', exit_code: 1, aggregated_output: 'failure' } },
+  { type: 'turn.completed', usage },
+].map(event => JSON.stringify(event)).join('\n');
+
+test('세션 토큰에서 캐시와 추론을 이중 합산하지 않고 실패 명령을 기록한다', () => {
+  const measured = sessionMetrics(stream({ input_tokens: 1000, cached_input_tokens: 800, output_tokens: 120, reasoning_output_tokens: 60 }));
+  assert.equal(measured.usage.total_tokens, 1120);
+  assert.equal(measured.usage.uncached_input_tokens, 200);
+  assert.equal(measured.failedCommandCount, 1);
+});
+
+test('미완료·중복 완료·잘못된 사용량을 추정치로 대체하지 않는다', () => {
+  const valid = stream({ input_tokens: 1000, cached_input_tokens: 800, output_tokens: 120 });
+  assert.throws(() => sessionMetrics(valid.split('\n').slice(0, 2).join('\n')), /각각 하나/);
+  assert.throws(() => sessionMetrics(valid + '\n' + JSON.stringify({ type: 'turn.completed', usage: {} })), /각각 하나/);
+  assert.throws(() => sessionMetrics(stream({ input_tokens: 100, cached_input_tokens: 200, output_tokens: 5 })), /캐시 입력/);
+  assert.throws(() => sessionMetrics(valid + '\n{"type":"error"}'), /실패 이벤트/);
+});
+
+test('비교에 실패 실행을 포함하고 불완전한 쌍에는 절감률을 내지 않는다', () => {
+  const metrics = sessionMetrics(stream({ input_tokens: 1000, cached_input_tokens: 800, output_tokens: 120 }));
+  const run = { caseId: 'api', repeat: 1, elapsedMs: 100, metrics, quality: { passed: false } };
+  const both = aggregateRuns([{ ...run, variant: 'baseline' }, { ...run, variant: 'candidate' }]);
+  assert.equal(both.baseline.passed, 0);
+  assert.equal(both.baseline.attempts, 1);
+  assert.equal(both.tokenReductionPercent, 0);
+  assert.equal(aggregateRuns([{ ...run, variant: 'candidate' }]).tokenReductionPercent, null);
+});

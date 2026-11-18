@@ -25,9 +25,9 @@
   "scope": {
     "commonChecks": ["lint"],
     "areas": {
-      "web": { "paths": ["apps/web/", "packages/contracts/", "qa/"], "checks": ["web-build"], "browser": true },
-      "api": { "paths": ["apps/api/", "packages/contracts/", "db/"], "checks": ["api-integration"] },
-      "db": { "paths": ["db/"], "checks": ["db-migration"] },
+      "web": { "paths": ["apps/web/", "packages/contracts/", "qa/"], "checks": ["web-build"], "browser": true, "references": ["docs/web-contract.md"] },
+      "api": { "paths": ["apps/api/", "packages/contracts/", "db/"], "checks": ["api-integration"], "references": ["docs/api-contract.md"] },
+      "db": { "paths": ["db/"], "checks": ["db-migration"], "references": ["docs/db-contract.md"] },
       "shared": {
         "paths": ["package.json", "package-lock.json", ".github/", "project-harness.config.json"],
         "checks": ["web-build", "api-integration", "db-migration"],
