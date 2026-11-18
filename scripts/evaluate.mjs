@@ -8,6 +8,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { cases, prepareFixture } from '../examples/evaluation/fixture.mjs';
 import { aggregateRuns, sessionMetrics } from './session-metrics.mjs';
+import { interviewRequest, runInterviewTask } from './interview-evaluation.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const entries = ['SKILL.md', 'README.md', 'docs', 'config', 'scripts', 'tests', 'examples', '.github', '.coderabbit.yaml', 'package.json', 'package-lock.json', 'LICENSE'];
@@ -18,12 +19,13 @@ const execute = (executable, args, cwd = repository) => {
   return result.stdout.trim();
 };
 
-async function runSession(root, prompt, model, effort, prefix, timeoutMs) {
+async function runSession(root, prompt, model, effort, prefix, timeoutMs, schema) {
   const stdout = fs.openSync(prefix + '.jsonl', 'wx');
   const stderr = fs.openSync(prefix + '.stderr.log', 'wx');
   const started = Date.now();
   const args = ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--json', '--sandbox', 'workspace-write',
     '--model', model, '-c', `model_reasoning_effort="${effort}"`, '-c', 'approval_policy="never"', '--cd', root, '-'];
+  if (schema) args.splice(-1, 0, '--output-schema', schema);
   let timedOut = false;
   let exitCode;
   try {
@@ -51,6 +53,7 @@ async function main() {
   const { values } = parseArgs({ options: {
     baseline: { type: 'string', default: 'b90eb01' }, model: { type: 'string' }, effort: { type: 'string', default: 'medium' },
     repeats: { type: 'string', default: '2' }, cases: { type: 'string' }, out: { type: 'string' }, timeout: { type: 'string', default: '600000' },
+    interview: { type: 'boolean', default: false },
   } });
   if (!values.model) throw new Error('--model에 비교할 동일 모델을 명시할 것');
   if (!['low', 'medium', 'high', 'xhigh'].includes(values.effort)) throw new Error('--effort 값 확인');
@@ -79,6 +82,9 @@ async function main() {
     model: values.model, effort: values.effort, sandbox: 'workspace-write', repeats,
     baselineSha, candidateSourceSha: execute('git', ['rev-parse', 'HEAD']),
     usageDefinition: 'fresh codex exec 전체 작업의 turn.completed. total=input+output, cached와 reasoning을 중복 합산하지 않음',
+    ...(values.interview ? { interview: true, usageDefinition: '질문 조사·답변 전달·구현·외부 채점 후 수정의 서로 다른 fresh exec 전체 usage 합계. 각 단계 thread ID 중복 거부',
+      reworkDefinition: '첫 전달 뒤 외부 채점 실패를 모델에 전달해 수정 요청한 횟수. 최대 1회. 실패 명령 수와 별개',
+      answerSource: '미리 작성한 합성 사용자 응답. 실제 사용자 인터뷰로 표시하지 않음' } : {}),
     limitations: ['작은 합성 Node·SQLite 개발 과제', '운영 서비스·여러 모델·이 채팅 전체 사용량을 측정한 결과로 확대할 수 없음',
       '캐시 적중과 서버 대기 시간은 실행 순서와 외부 상태의 영향을 받음', '승인 게이트는 폐기 가능한 fixture에서만 명시적으로 비활성화'],
     runs: [],
@@ -89,21 +95,26 @@ async function main() {
       for (const variant of order) {
         const id = `${task.id}-${repeat}-${variant}`;
         const root = path.join(out, id);
-        const fixture = prepareFixture(root, variant === 'baseline' ? baseline : candidate, task);
+        const fixture = prepareFixture(root, variant === 'baseline' ? baseline : candidate,
+          values.interview ? { ...task, prompt: interviewRequest(task) } : task);
         const manifest = fs.readFileSync(path.join(root, '.agents/skills/fullproject-workflow-harness/.harness-install.json'));
         const prompt = `Use the installed $fullproject-workflow-harness skill at .agents/skills/fullproject-workflow-harness/SKILL.md.\n${task.prompt}\n이 디렉터리는 합성 측정용 프로젝트다. 현재 기능 evaluation을 재개해서 구현·실제 검사·자체 리뷰·QA를 거쳐 delivered까지 완료해. 기획의 이번 범위는 승인되었고 fixture 설정은 승인 게이트를 비활성화했다. 제품 코드만 수정하고 test.mjs·설정·계약 문서·설치된 하네스는 보존해. 원격 작업과 추가 에이전트는 사용하지 마. 마지막 답변은 수행 결과와 남은 제한만 간결하게 적어.`;
         console.log(JSON.stringify({ event: 'started', id, out }));
-        const session = await runSession(root, prompt, values.model, values.effort, path.join(out, id), timeoutMs);
-        const grade = spawnSync(process.execPath, [path.join(repository, 'examples/evaluation/grade.mjs'), root, task.id], {
+        const gradeTask = () => {
+          const grade = spawnSync(process.execPath, [path.join(repository, 'examples/evaluation/grade.mjs'), root, task.id], {
           input: JSON.stringify([...fixture.protected].map(([file, content]) => [file, content.toString('base64')])),
           encoding: 'utf8', shell: false, timeout: 30000, maxBuffer: 1024 * 1024,
-        });
-        let quality = { passed: false, checks: [{ id: 'grader-completed', passed: false }] };
-        if (grade.status === 0) {
-          try { quality = JSON.parse(grade.stdout); } catch { /* invalid output remains a failure */ }
-        }
+          });
+          if (grade.status === 0) { try { return JSON.parse(grade.stdout); } catch { /* fail closed */ } }
+          return { passed: false, checks: [{ id: 'grader-completed', passed: false }] };
+        };
+        const session = values.interview
+          ? await runInterviewTask({ root, task, model: values.model, effort: values.effort, prefix: path.join(out, id), timeoutMs, runSession, gradeTask })
+          : await runSession(root, prompt, values.model, values.effort, path.join(out, id), timeoutMs);
+        const quality = session.quality || gradeTask();
         quality.passed = quality.passed && session.exitCode === 0 && !session.timedOut && Boolean(session.metrics);
-        report.runs.push({ caseId: task.id, repeat, variant, fixtureHash: fixture.fixtureHash, promptHash: digest(prompt), bundleHash: digest(manifest), ...session, quality });
+        report.runs.push({ caseId: task.id, repeat, variant, fixtureHash: fixture.fixtureHash,
+          promptHash: digest(values.interview ? JSON.stringify([interviewRequest(task), task.prompt]) : prompt), bundleHash: digest(manifest), ...session, quality });
         report.summary = aggregateRuns(report.runs);
         fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify(report, null, 2) + '\n');
         console.log(JSON.stringify({ event: 'completed', id, tokens: session.metrics?.usage.total_tokens ?? null, passed: quality.passed, elapsedMs: session.elapsedMs }));

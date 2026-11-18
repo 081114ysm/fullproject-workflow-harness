@@ -9,6 +9,7 @@ import {
   git, loadConfig, validateConfig, loadState, saveState, featureDirectory, progressBlock, writeQaReport,
   fingerprint, planHash, configHash, approvalValid, assertPlan, assertReferences, evidenceFile,
   evidenceValid, validateReport, assertReady, assertCleanSource, withLock, activeState, terminal, restoreState, sourceFiles, BROWSER_CHECKS, requiredGithubChecks, requirementsFor,
+  readInterview, validateQuestions, interviewSummary, assertInterview,
 } from './lib.mjs';
 import { parseScenario, browserExecutionTimeout } from './browser-scenario.mjs';
 import { featureBrief, readCheckLog } from './agent-output.mjs';
@@ -75,7 +76,7 @@ function newFeature(root, config, options) {
   }
   const head = git(root, ['rev-parse', 'HEAD']);
   const branch = git(root, ['branch', '--show-current']);
-  ensure(branch && branch !== config.integrationBranch && branch.startsWith(config.branchPrefix), `보호 브랜치가 아닌 ${config.branchPrefix} 기능 브랜치에서 시작해야 함`);
+  ensure(branch && ![config.integrationBranch, config.defaultBranch].includes(branch) && branch.startsWith(config.branchPrefix), `보호 브랜치가 아닌 ${config.branchPrefix} 기능 브랜치에서 시작해야 함`);
   const baseSha = git(root, ['rev-parse', '--verify', `${config.integrationBranch}^{commit}`]);
   git(root, ['merge-base', '--is-ancestor', baseSha, head]);
   const state = {
@@ -103,6 +104,7 @@ function recordApproval(root, state, config, options) {
   const gate = options.gate;
   ensure(['plan', 'pr'].includes(gate) && options.by?.trim(), '--gate plan|pr와 실제 승인자 --by 필요');
   ensure(gate === 'plan' ? state.stage === 'plan' : state.stage === 'ready', 'plan 승인은 plan 단계, pr 승인은 ready 단계에서 기록');
+  assertInterview(root, state);
   const requirements = requirementsFor(root, state, config);
   ensure(!requirements.blockers.length, requirements.blockers.join('\n'));
   const file = evidenceFile(root, state, options.file);
@@ -113,6 +115,35 @@ function recordApproval(root, state, config, options) {
   };
   saveState(root, state, 'approve', { gate, by: options.by });
   return { gate, recorded: true, note: '실제 사용자 지시의 기록이며 승인자를 인증하는 도구는 아님. 에이전트가 승인 문구를 만들어서는 안 됨.' };
+}
+
+/** 질문은 미결정 항목만 소량 등록하고, 답변 원문은 기능별 근거 파일에 보존한다. */
+function updateInterview(root, state, command, options) {
+  ensure(state.stage === 'plan', '인터뷰 변경은 plan 단계에서만 가능. 계약 변경은 replan 먼저 실행');
+  const data = readInterview(root, state);
+  if (command === 'interview') {
+    ensure(options.from, '--from 질문 JSON 필요');
+    const incoming = readJson(inside(root, options.from));
+    validateQuestions(incoming.questions);
+    ensure(incoming.questions.length > 0, '새 미결정 질문 필요. 이미 아는 내용은 질문하지 않을 것');
+    data.questions.push(...incoming.questions.map(({ id, prompt, options: choices, recommended }) => ({ id, prompt, options: choices, recommended })));
+    validateQuestions(data.questions, 30);
+  } else {
+    const question = data.questions.find(question => question.id === options.id);
+    ensure(question && options.by?.trim() && options.by.length <= 100, '--id 질문과 실제 답변자 --by 필요');
+    ensure(options.text ? !options.choice && options.text.trim() && options.text.length <= 500
+      : question.options.some(choice => choice.id === options.choice), '--choice 선택지 또는 --text 직접 답변 중 하나 필요');
+    const file = evidenceFile(root, state, options.file);
+    question.answer = { by: options.by, at: now(), file: file.path, fileHash: file.hash,
+      ...(options.text ? { text: options.text } : { choice: options.choice }) };
+  }
+  const pending = data.questions.filter(question => !question.answer || !fs.existsSync(inside(root, question.answer.file))
+    || sha(fs.readFileSync(inside(root, question.answer.file))) !== question.answer.fileHash);
+  ensure(pending.length <= 3, '미해결 질문은 최대 3개. 기존 질문부터 해결할 것');
+  state.interview = `${featureDirectory(state)}/interview.json`;
+  writeJson(inside(root, state.interview), data);
+  saveState(root, state, command, command === 'answer' ? { id: options.id, by: options.by } : { added: data.questions.length });
+  return { interview: interviewSummary(root, state), note: '실제 사용자 답변 원문과 출처를 보존할 것. 답변 기록은 기획 승인과 별개.' };
 }
 
 /** 실제 검사와 증거는 동일하게 남기고, 요약 모드에서는 원시 로그를 출력하지 않는다. */
@@ -312,7 +343,7 @@ function compactStatus(root) {
     issue: state.issue, pullRequestUrl: state.pullRequestUrl, plan: state.plan, hasPlan,
     qaReport: `${featureDirectory(state)}/QA.md`, qaProfile: config.scope ? 'scoped' : state.qaProfile?.kind ?? 'browser',
     ...(config.scope ? { requirements } : {}),
-    approvals, checks, evidence,
+    approvals, checks, evidence, ...(state.interview ? { interview: interviewSummary(root, state) } : {}),
   };
 }
 
@@ -326,7 +357,7 @@ function main(options) {
   const root = fs.realpathSync(path.resolve(options.root || process.cwd()));
   if (options.help || !command || command === 'help') return {
     usage: 'node scripts/harness.mjs [--root 프로젝트] 명령 [옵션]',
-    commands: ['doctor', 'init', 'configure --from 설정.json', 'start --id 42-auth-login --areas web,api,db', 'restore --id 기능ID', 'brief', 'status [--compact]', 'log --check 검사이름 [--lines 30]', 'qa-report', 'browser-run --from 시나리오.json', 'approve --gate plan|pr --by 승인자 --file 증거경로', 'advance --to implement|review|qa|ready|pr|delivered [--url PR주소]', 'run 검사이름|all [--compact]', 'record --kind review|browser|coderabbit --file 증거.json', 'replan --reason 변경이유 [--areas web,api,db]', 'issue-body'],
+    commands: ['interview --from 질문.json [--compact]', 'answer --id 질문ID --choice 선택ID|--text 답변 --by 답변자 --file 근거경로 [--compact]', 'doctor', 'init', 'configure --from 설정.json', 'start --id 42-auth-login --areas web,api,db', 'restore --id 기능ID', 'brief', 'status [--compact]', 'log --check 검사이름 [--lines 30]', 'qa-report', 'browser-run --from 시나리오.json', 'approve --gate plan|pr --by 승인자 --file 증거경로', 'advance --to implement|review|qa|ready|pr|delivered [--url PR주소]', 'run 검사이름|all [--compact]', 'record --kind review|browser|coderabbit --file 증거.json', 'replan --reason 변경이유 [--areas web,api,db]', 'issue-body'],
   };
   if (command === 'doctor') return doctor(root);
   if (command === 'brief') {
@@ -371,6 +402,8 @@ function main(options) {
     if (command === 'restore') return restoreState(root, config, options.id);
     const state = loadState(root);
     ensure(git(root, ['branch', '--show-current']) === state.branch, `작업 브랜치 불일치. ${state.branch}에서 재개할 것`);
+    ensure(![config.integrationBranch, config.defaultBranch].includes(state.branch), '보호 브랜치에서 기능을 변경할 수 없음');
+    if (command === 'interview' || command === 'answer') return updateInterview(root, state, command, options);
     if (command === 'qa-report') return { qaReport: writeQaReport(root, state), note: '저장된 사실을 현재 코드와 대조해 문서만 갱신함. 검증을 새로 실행하지 않음.' };
     if (command === 'approve') return recordApproval(root, state, config, options);
     if (command === 'advance') return advance(root, state, config, options);

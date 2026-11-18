@@ -52,6 +52,12 @@ node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs configure -
 
 [에이전트 흐름](docs/rules/agent-cycle.md) · [백엔드 계약](docs/rules/backend-contract.md) · [실행 가능한 주문 검색 예제](examples/order-search.md)
 
+## 구현 전에 필요한 것만 질문
+
+요청·기존 코드·계약·프로젝트 선호에서 확인되지 않은 결정만 한 번에 최대 3개 묻는다. 이미 답한 항목은 재사용하고, 질문이 없으면 바로 기획한다. 추천과 선택에 따른 차이를 보여주되 응답을 받기 전 구현하지 않는다. 답변을 기능별 근거에 연결하며 답변이 바뀌면 기존 승인·검증은 만료된다. [인터뷰 명령과 기록](docs/rules/interview.md)
+
+개발은 `codex/<type>-<작업명>` 기능 브랜치에서 진행하고 `feat(api): …`, `fix: …`, `docs: …` 형식으로 커밋한다. 기능 브랜치에 push하고 검증·리뷰가 끝난 PR을 마지막에 main으로 머지한다. 머지는 사용자 지시 범위에서 수행한다. [규칙과 CI 검사](docs/rules/git-conventions.md)
+
 ## 에이전트 출력 줄이기
 
 착수·재개·오류 진단 때 `brief`로 현재 단계, 미완료 검사, 차단 사유와 다음에 읽을 문서 경로를 확인한다. 검사와 증거의 최신성은 현재 파일과 다시 대조한다. 상세 결과는 기능의 원본 기록에 보존한다.
@@ -94,6 +100,8 @@ node scripts/session-metrics.mjs /tmp/harness-comparison/copy-1-baseline.jsonl
 모델 실행은 로그인한 계정의 사용량을 소비한다. 같은 앱 코드와 요청을 두 버전에 제공하고, 외부 채점기가 결과 코드·인수 조건·필수 검사 최신성·자체 리뷰·전달 상태를 확인한다. 테스트·설정·계약·설치된 하네스를 바꾸면 실패로 기록한다. 일반 검증과 CI는 모델을 호출하지 않는다.
 
 ### 2026-11-18 본 비교 결과
+
+이 비교는 인터뷰 도입 전 v0.3까지의 결과다. 질문·답변부터 완료까지의 새 비교는 [인터뷰 측정 모드](docs/BENCHMARKS.md#질문답변부터-전달까지-비교)로 별도 측정한다.
 
 기존 v0.2.0 커밋 b90eb01과 개선 v0.3.0 커밋 f3fc30f를 비교했다. Codex CLI 0.149.1, gpt-5.6-sol, reasoning medium, Node v24.16.0 조건에서 과제마다 한 쌍씩 총 10개 모델 세션을 실행했다. 각 쌍은 같은 앱 시작 코드와 요청을 사용했다. [세션별 사용량·품질 판정 원본](docs/benchmarks/session-comparison-2026-11-18.json)
 

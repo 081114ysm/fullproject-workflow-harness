@@ -11,6 +11,64 @@ import { githubWorkflow } from '../scripts/github-lib.mjs';
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(source, 'scripts/harness.mjs');
 
+const interviewQuestion = (id = 'delete-mode') => ({ id, prompt: `미결정 정책 ${id}?`, recommended: 'archive', options: [
+  { id: 'archive', label: '보관', tradeoff: '복구 가능, 조회 조건 추가' },
+  { id: 'remove', label: '삭제', tradeoff: '단순하지만 복구 불가' },
+] });
+
+test('미해결 인터뷰는 승인 비활성화 상태에서도 구현을 막으며 답변은 요약에서 재사용된다', t => {
+  const f = fixture(t, { approval: { plan: false, pr: false } }); f.start();
+  f.write('questions.json', { questions: [interviewQuestion()] });
+  f.ok('interview', '--from', 'questions.json');
+  f.bad(/미해결 질문/, 'advance', '--to', 'implement');
+  assert.equal(JSON.parse(f.ok('brief')).interview.pending.length, 1);
+  f.write(f.evidence + 'answer.md', 'SYNTHETIC TEST ANSWER: archive');
+  f.ok('answer', '--id', 'delete-mode', '--choice', 'archive', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  const summary = JSON.parse(f.ok('brief')).interview;
+  assert.equal(summary.answered, 1); assert.deepEqual(summary.pending, []);
+  f.ok('advance', '--to', 'implement'); f.ok('run', 'all');
+  f.write(f.evidence + 'answer.md', 'SYNTHETIC TEST ANSWER CHANGED');
+  assert.equal(JSON.parse(f.ok('status', '--compact')).checks.test, 'stale');
+  f.bad(/미해결 질문/, 'run', 'all');
+  f.bad(/plan 단계/, 'answer', '--id', 'delete-mode', '--choice', 'remove', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+});
+
+test('질문 제한·중복·위조 답변과 선택지를 검증하고 답변을 승인으로 취급하지 않는다', t => {
+  const f = fixture(t); f.start();
+  f.write('questions.json', { questions: [1, 2, 3, 4].map(id => interviewQuestion(`policy-${id}`)) });
+  f.bad(/최대 3개/, 'interview', '--from', 'questions.json');
+  f.write('questions.json', { questions: [{ ...interviewQuestion(), answer: { by: 'forged', choice: 'archive' } }] });
+  f.ok('interview', '--from', 'questions.json');
+  f.bad(/미해결 질문/, 'approve', '--gate', 'plan', '--by', 'test-user', '--file', f.evidence + 'missing.md');
+  f.bad(/중복/, 'interview', '--from', 'questions.json');
+  f.write(f.evidence + 'answer.md', 'SYNTHETIC DIRECT ANSWER');
+  f.bad(/선택지/, 'answer', '--id', 'delete-mode', '--choice', 'unknown', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  f.ok('answer', '--id', 'delete-mode', '--text', '보관 기간 30일', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  f.bad(/유효한 승인/, 'advance', '--to', 'implement');
+  f.approve(); f.ok('advance', '--to', 'implement');
+});
+
+test('인터뷰 변경은 승인과 검사 지문에 포함되며 replan에서 기존 결정을 유지한다', t => {
+  const f = fixture(t); f.start();
+  f.write('questions.json', { questions: [interviewQuestion()] }); f.ok('interview', '--from', 'questions.json');
+  f.write(f.evidence + 'answer.md', 'SYNTHETIC ANSWER: archive');
+  f.ok('answer', '--id', 'delete-mode', '--choice', 'archive', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  f.approve(); f.ok('advance', '--to', 'implement'); f.ok('run', 'all');
+  const file = f.state().interview;
+  const changed = JSON.parse(fs.readFileSync(path.join(f.root, file), 'utf8'));
+  changed.questions[0].answer.choice = 'remove'; f.write(file, changed);
+  assert.equal(JSON.parse(f.ok('status', '--compact')).approvals.plan, 'stale');
+  assert.equal(JSON.parse(f.ok('status', '--compact')).checks.test, 'stale');
+  f.ok('replan', '--reason', 'Synthetic changed decision');
+  assert.equal(JSON.parse(f.ok('brief')).interview.answered, 1);
+});
+
+test('기본 브랜치가 통합 브랜치와 다르더라도 기능 착수를 거부한다', t => {
+  const f = fixture(t, { integrationBranch: 'dev', defaultBranch: 'main', branchPrefix: 'ma' });
+  f.git('branch', 'dev', 'main'); f.git('switch', 'main');
+  f.bad(/보호 브랜치/, 'start', '--id', '42-search');
+});
+
 function fixture(t, override = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frontend-harness-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

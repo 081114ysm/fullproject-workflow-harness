@@ -214,7 +214,64 @@ export function fingerprint(root) {
 }
 
 export function featureDirectory(state) { return `${STATE_DIR}/features/${state.id}`; }
-export function planHash(root, state) { return sha(fs.readFileSync(inside(root, state.plan))); }
+export function readInterview(root, state) {
+  if (!state.interview) return { schemaVersion: 1, questions: [] };
+  ensure(state.interview === `${featureDirectory(state)}/interview.json`, '인터뷰 경로가 기능과 일치하지 않음');
+  const file = inside(root, state.interview);
+  ensure(fs.lstatSync(file).isFile(), '인터뷰는 일반 파일이어야 함');
+  const data = readJson(file);
+  validateQuestions(data.questions, 30);
+  ensure(data.schemaVersion === 1, '인터뷰 schemaVersion 확인');
+  for (const question of data.questions) {
+    if (!question.answer) continue;
+    const answer = question.answer;
+    ensure(nonempty(answer.by) && answer.by.length <= 100 && nonempty(answer.file)
+      && answer.file.startsWith(`${featureDirectory(state)}/evidence/`) && /^[a-f0-9]{64}$/.test(answer.fileHash)
+      && (question.options.some(option => option.id === answer.choice) || (nonempty(answer.text) && answer.text.length <= 500)), '답변 형식 또는 근거 경로 확인');
+  }
+  return data;
+}
+
+export function validateQuestions(questions, limit = 3) {
+  const text = (value, max) => nonempty(value) && value.length <= max;
+  const id = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(value);
+  ensure(Array.isArray(questions) && questions.length <= limit, `질문은 최대 ${limit}개`);
+  ensure(new Set(questions.map(question => question?.id)).size === questions.length, '질문 ID 중복');
+  ensure(new Set(questions.map(question => question?.prompt?.trim())).size === questions.length, '질문 내용 중복');
+  for (const question of questions) {
+    ensure(id(question?.id) && text(question.prompt, 240), '질문 ID 또는 길이 확인');
+    ensure(Array.isArray(question.options) && question.options.length >= 2 && question.options.length <= 3, '질문별 선택지는 2~3개');
+    ensure(new Set(question.options.map(option => option?.id)).size === question.options.length
+      && question.options.every(option => id(option?.id) && text(option.label, 80) && text(option.tradeoff, 160)), '선택지 ID·설명·장단점 확인');
+    ensure(question.options.some(option => option.id === question.recommended), '추천 선택지 필요');
+  }
+}
+
+function answerCurrent(root, answer) {
+  if (!answer) return false;
+  const file = inside(root, answer.file);
+  return fs.existsSync(file) && fs.lstatSync(file).isFile() && sha(fs.readFileSync(file)) === answer.fileHash;
+}
+
+export function interviewSummary(root, state) {
+  if (!state.interview) return undefined;
+  const data = readInterview(root, state);
+  const pending = data.questions.filter(question => !answerCurrent(root, question.answer));
+  ensure(pending.length <= 3, '미해결 질문은 최대 3개. 기존 질문부터 해결할 것');
+  return { file: state.interview, total: data.questions.length, answered: data.questions.length - pending.length,
+    pending: pending.map(({ answer, ...question }) => ({ ...question, ...(answer ? { stale: true } : {}) })) };
+}
+
+export function assertInterview(root, state) {
+  ensure(!interviewSummary(root, state)?.pending.length, '미해결 질문 또는 만료된 답변이 있음. 실제 답변을 기록한 뒤 진행할 것');
+}
+
+export function planHash(root, state) {
+  const plan = fs.readFileSync(inside(root, state.plan));
+  if (!state.interview) return sha(plan); // 이전 기능 기록의 해시는 유지한다.
+  const data = readInterview(root, state);
+  return sha(JSON.stringify([sha(plan), data, data.questions.map(question => answerCurrent(root, question.answer))]));
+}
 export function configHash(root) { return sha(fs.readFileSync(inside(root, CONFIG))); }
 
 /** 읽은 기능 상태의 ID와 기획 경로가 서로 일치하는지 확인한다. */
@@ -312,6 +369,7 @@ export function approvalValid(root, state, gate) {
 
 export function assertPlan(root, state, config) {
   assertReferences(root, config, state.plannedAreas);
+  assertInterview(root, state);
   ensure(!config.approval.plan || approvalValid(root, state, 'plan'), '기획서/설정에 대한 유효한 승인 기록이 없음. 실제 사용자 지시를 기록해야 함');
 }
 

@@ -24,6 +24,7 @@ export function featureBrief(status, config, context) {
     ...scopeBlockers,
     ...(context?.blockers || []),
     ...(!status.hasPlan ? ['기획서 파일 없음'] : []),
+    ...(status.interview?.pending.length ? ['미해결 질문에 대한 실제 답변 필요'] : []),
   ];
   const docs = [...STAGE_DOCS[status.stage]];
   let next = {
@@ -46,6 +47,7 @@ export function featureBrief(status, config, context) {
     ...(status.issue ? { issue: status.issue } : {}),
     ...(status.pullRequestUrl ? { pullRequestUrl: status.pullRequestUrl } : {}),
     approvals: status.approvals,
+    ...(status.interview ? { interview: status.interview } : {}),
     checks: { total: Object.keys(status.checks).length, passed: Object.keys(status.checks).length - pending.length,
       pending: pending.slice(0, 12).map(([name, outcome]) => ({ name, status: outcome })), omitted: Math.max(0, pending.length - 12) },
     evidence: status.evidence,

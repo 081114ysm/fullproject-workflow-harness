@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aggregateRuns, sessionMetrics } from '../scripts/session-metrics.mjs';
+import { aggregateRuns, sessionMetrics, pipelineMetrics } from '../scripts/session-metrics.mjs';
 
 const stream = usage => [
   { type: 'thread.started', thread_id: 'synthetic-session' },
@@ -31,4 +31,14 @@ test('비교에 실패 실행을 포함하고 불완전한 쌍에는 절감률�
   assert.equal(both.baseline.attempts, 1);
   assert.equal(both.tokenReductionPercent, 0);
   assert.equal(aggregateRuns([{ ...run, variant: 'candidate' }]).tokenReductionPercent, null);
+});
+
+test('질문·답변·구현 파이프라인은 서로 다른 fresh exec만 합산한다', () => {
+  const first = sessionMetrics(stream({ input_tokens: 1000, cached_input_tokens: 800, output_tokens: 120 }));
+  const second = { ...first, threadId: 'synthetic-second-session' };
+  const total = pipelineMetrics([{ metrics: first }, { metrics: second }]);
+  assert.equal(total.usage.total_tokens, 2240);
+  assert.equal(total.failedCommandCount, 2);
+  assert.throws(() => pipelineMetrics([{ metrics: first }, { metrics: first }]), /중복/);
+  assert.throws(() => pipelineMetrics([{ metrics: null }]), /실제 사용량/);
 });

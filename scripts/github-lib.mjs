@@ -132,6 +132,7 @@ export function githubWorkflow(root, command, options = {}, call = args => gh(ro
     }
     const state = loadState(root);
     ensure(git(root, ['branch', '--show-current']) === state.branch, '현재 작업 브랜치와 기능 기록이 다름');
+    ensure(![config.integrationBranch, config.defaultBranch].includes(state.branch), '보호 브랜치에서 기능 원격 작업을 할 수 없음');
     if (command === 'issue-sync' || command === 'resume') {
       numberFromUrl(state.issue, repo, 'issues');
       const issue = json(['issue', 'view', state.issue, '--repo', repo, '--json', 'url,body,state,updatedAt']);

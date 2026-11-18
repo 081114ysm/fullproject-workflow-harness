@@ -16,7 +16,7 @@
 | 1 | `brief`로 재개 여부와 다음에 열 파일 확인 | 이미 진행 중인 작업이 있다면 현재 상태 |
 | 2 | 관련 코드·화면·API·데이터 계약을 읽고 범위 하나로 이슈 생성 | 이슈 URL과 포함·제외 범위 |
 | 3 | 통합 브랜치에서 기능 브랜치 생성, start --areas, 기획서·인수 조건·상태 작성 | 검토 가능한 기획서 링크 |
-| 4 | 현재 기획서에 대한 실제 승인 확인·기록 | **기획 승인 게이트**. 승인 전 기능 구현 금지 |
+| 4 | 미결정 사항만 [짧은 인터뷰](interview.md)로 묻고 답변 재사용, 기획 반영 후 실제 승인 확인·기록 | 필요한 질문 1~3개와 검토 가능한 기획서. **기획 승인 게이트** |
 | 5 | 승인 범위 구현, 의미 있는 테스트·커밋, 구현 계약 변경 분류 | 진행 중 중요한 발견과 변경 |
 | 6 | 리뷰, 영향 영역의 API·DB·웹 검사, QA.md 자동 갱신 | 리뷰 결과와 기능별 QA.md·증거 링크 |
 | 7 | qa-report로 최신성을 대조하고 diff·미검증·API 모드·롤백을 정리한 뒤 ready | **QA 확인·PR 승인 게이트**. 최신 QA.md를 보여주고 지적된 수정 반영 |
@@ -37,6 +37,7 @@ H brief → 최초 설정 또는 현재 작업 재개 여부와 읽을 경로 �
 G check
 G issue-create --key auth-login-20261028 --title 로그인 오류 복구 --body-file 요청본문.md
 이슈 번호 확인 → 기능 브랜치 → H start --id 42-auth-login --areas web,api,db --issue 실제URL
+필요한 경우 H interview --from ... → 실제 응답 → H answer ...
 기획서 작성 → 실제 승인 → H approve --gate plan ... → H advance --to implement
 구현 → H run all --compact → H advance --to review → 실제 리뷰 기록
 H advance --to qa → 브라우저가 필요한 경우 H browser-run --from qa/browser.json → H qa-report → H advance --to ready

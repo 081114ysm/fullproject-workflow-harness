@@ -6,8 +6,34 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { cases, prepareFixture } from '../examples/evaluation/fixture.mjs';
+import { runInterviewTask } from '../scripts/interview-evaluation.mjs';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
+
+test('인터뷰 측정은 질문과 답변을 구현에 넘기고 실제 채점 실패 뒤 수정 횟수를 별도로 센다', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'interview-runner-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const task = cases.find(task => task.id === 'api-validation');
+  prepareFixture(root, source, task);
+  const prompts = [];
+  let attempts = 0;
+  const result = await runInterviewTask({ root, task, model: 'SYNTHETIC-NO-MODEL', effort: 'medium', prefix: path.join(root, '.project-workflow/runtime/test'), timeoutMs: 1000,
+    runSession: async (_root, prompt, _model, _effort, prefix) => {
+      prompts.push(prompt);
+      fs.writeFileSync(prefix + '.jsonl', JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: '{"questions":[]}' } }));
+      return { exitCode: 0, timedOut: false, elapsedMs: 1, metrics: { threadId: `synthetic-${prompts.length}`,
+        usage: { input_tokens: 100, cached_input_tokens: 50, output_tokens: 10, total_tokens: 110 }, commandCount: 1, failedCommandCount: 0, commandOutputBytes: 0 } };
+    },
+    gradeTask: () => { attempts++; return { passed: attempts > 1, checks: [{ id: 'synthetic-AC', passed: attempts > 1 }] }; },
+  });
+  assert.equal(result.phases.length, 3);
+  assert.equal(result.metrics.usage.total_tokens, 330);
+  assert.equal(result.reworkCount, 1);
+  assert.equal(result.gradeAttempts[0].passed, false);
+  assert.match(prompts[1], /SYNTHETIC USER ANSWER/);
+  assert.match(prompts[2], /외부 채점 실패/);
+  assert.equal(result.quality.passed, true);
+});
 
 test('외부 채점기는 미완료·올바른 수정·보호 파일 변조를 구별한다', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-grader-test-'));

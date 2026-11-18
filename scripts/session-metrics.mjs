@@ -38,6 +38,11 @@ export function aggregateRuns(runs) {
       totalTokens: measured.reduce((sum, run) => sum + run.metrics.usage.total_tokens, 0),
       elapsedMs: selected.reduce((sum, run) => sum + run.elapsedMs, 0),
       failedCommands: measured.reduce((sum, run) => sum + run.metrics.failedCommandCount, 0),
+      ...(selected.some(run => Number.isInteger(run.reworkCount)) ? {
+        reworkCount: selected.reduce((sum, run) => sum + (run.reworkCount || 0), 0),
+        questions: selected.reduce((sum, run) => sum + (run.questionCount || 0), 0),
+        firstPass: selected.filter(run => run.gradeAttempts?.[0]?.passed).length,
+      } : {}),
     };
   }
   const allMeasured = runs.length > 0 && runs.every(run => run.metrics);
@@ -49,6 +54,17 @@ export function aggregateRuns(runs) {
   return { ...totals, comparable: allMeasured && completePairs,
     tokenReductionPercent: allMeasured && completePairs && totals.baseline.totalTokens > 0
       ? (1 - totals.candidate.totalTokens / totals.baseline.totalTokens) * 100 : null };
+}
+
+/** 서로 다른 fresh exec의 전체 사용량만 합친다. resume 카운터를 임의 합산하지 않는다. */
+export function pipelineMetrics(sessions) {
+  if (!sessions.length || sessions.some(session => !session.metrics)) throw new Error('모든 단계의 실제 사용량 필요');
+  const metrics = sessions.map(session => session.metrics);
+  if (new Set(metrics.map(item => item.threadId)).size !== metrics.length) throw new Error('같은 thread 사용량은 중복 합산할 수 없음');
+  const keys = new Set(metrics.flatMap(item => Object.keys(item.usage)));
+  return { threadIds: metrics.map(item => item.threadId),
+    usage: Object.fromEntries([...keys].map(key => [key, metrics.reduce((sum, item) => sum + (item.usage[key] || 0), 0)])),
+    ...Object.fromEntries(['commandCount', 'failedCommandCount', 'commandOutputBytes'].map(key => [key, metrics.reduce((sum, item) => sum + item[key], 0)])) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
