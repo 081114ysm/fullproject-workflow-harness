@@ -1,0 +1,743 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-11-18T01:29:39.728Z",
+  "cliVersion": "codex-cli 0.149.1",
+  "nodeVersion": "v24.16.0",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "sandbox": "workspace-write",
+  "repeats": 1,
+  "baselineSha": "b90eb01f89d8bb1af7a5d5b76e1a0daf88037954",
+  "candidateSourceSha": "f3fc30f2a935e4a57e1377eac0f3840cba1ed193",
+  "usageDefinition": "fresh codex exec 전체 작업의 turn.completed. total=input+output, cached와 reasoning을 중복 합산하지 않음",
+  "limitations": [
+    "작은 합성 Node·SQLite 개발 과제",
+    "운영 서비스·여러 모델·이 채팅 전체 사용량을 측정한 결과로 확대할 수 없음",
+    "캐시 적중과 서버 대기 시간은 실행 순서와 외부 상태의 영향을 받음",
+    "승인 게이트는 폐기 가능한 fixture에서만 명시적으로 비활성화"
+  ],
+  "runs": [
+    {
+      "caseId": "copy",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "8550791fe521d3571ac0c68ad913f7e156716d053bed30a70605bb92212910c2",
+      "bundleHash": "892b6a34d28414c3db53fbb66365c7469659e409a739bdb2a99a6e03a6de72fe",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 114257,
+      "metrics": {
+        "threadId": "01a1ec46-1d3d-7f93-b353-0ed5623ccda0",
+        "usage": {
+          "input_tokens": 604730,
+          "cached_input_tokens": 572160,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4422,
+          "reasoning_output_tokens": 1085,
+          "uncached_input_tokens": 32570,
+          "total_tokens": 609152
+        },
+        "commandCount": 16,
+        "failedCommandCount": 1,
+        "commandOutputBytes": 70968
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-copy",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "copy",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "8550791fe521d3571ac0c68ad913f7e156716d053bed30a70605bb92212910c2",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 111206,
+      "metrics": {
+        "threadId": "01a1ec47-de13-7471-aef4-bdc77a7b30ad",
+        "usage": {
+          "input_tokens": 522598,
+          "cached_input_tokens": 487680,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3868,
+          "reasoning_output_tokens": 969,
+          "uncached_input_tokens": 34918,
+          "total_tokens": 526466
+        },
+        "commandCount": 13,
+        "failedCommandCount": 0,
+        "commandOutputBytes": 32045
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-copy",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "api-validation",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "6234f48b25e7ef9025f7d0c0d81dfac63d95e110debefe7ff7599b95d1994a4b",
+      "bundleHash": "892b6a34d28414c3db53fbb66365c7469659e409a739bdb2a99a6e03a6de72fe",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 135629,
+      "metrics": {
+        "threadId": "01a1ec49-8f45-7122-abfe-2941ad396072",
+        "usage": {
+          "input_tokens": 513154,
+          "cached_input_tokens": 466688,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 5221,
+          "reasoning_output_tokens": 1236,
+          "uncached_input_tokens": 46466,
+          "total_tokens": 518375
+        },
+        "commandCount": 33,
+        "failedCommandCount": 1,
+        "commandOutputBytes": 41818
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-default",
+            "passed": true
+          },
+          {
+            "id": "AC-valid",
+            "passed": true
+          },
+          {
+            "id": "AC-invalid",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "api-validation",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "6234f48b25e7ef9025f7d0c0d81dfac63d95e110debefe7ff7599b95d1994a4b",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 124436,
+      "metrics": {
+        "threadId": "01a1ec4b-a423-7493-8f67-263c65016d78",
+        "usage": {
+          "input_tokens": 434949,
+          "cached_input_tokens": 413440,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4586,
+          "reasoning_output_tokens": 1533,
+          "uncached_input_tokens": 21509,
+          "total_tokens": 439535
+        },
+        "commandCount": 12,
+        "failedCommandCount": 1,
+        "commandOutputBytes": 36478
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-default",
+            "passed": true
+          },
+          {
+            "id": "AC-valid",
+            "passed": true
+          },
+          {
+            "id": "AC-invalid",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "shared-contract",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "653c1c490b4a634b399429f473a68937197ed19448517b93175b210cd438079e",
+      "promptHash": "3935e7c883b3840897f311154c73d2ca64629246352487b35d7a9461d1bca202",
+      "bundleHash": "892b6a34d28414c3db53fbb66365c7469659e409a739bdb2a99a6e03a6de72fe",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 107464,
+      "metrics": {
+        "threadId": "01a1ec4d-89f3-7b63-8b95-c866f2550b03",
+        "usage": {
+          "input_tokens": 426352,
+          "cached_input_tokens": 404992,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4302,
+          "reasoning_output_tokens": 1084,
+          "uncached_input_tokens": 21360,
+          "total_tokens": 430654
+        },
+        "commandCount": 14,
+        "failedCommandCount": 1,
+        "commandOutputBytes": 42110
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-old-data",
+            "passed": true
+          },
+          {
+            "id": "AC-paid",
+            "passed": true
+          },
+          {
+            "id": "AC-api-contract",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "shared-contract",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "653c1c490b4a634b399429f473a68937197ed19448517b93175b210cd438079e",
+      "promptHash": "3935e7c883b3840897f311154c73d2ca64629246352487b35d7a9461d1bca202",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 126234,
+      "metrics": {
+        "threadId": "01a1ec4f-30f5-7d33-9353-3f68eae5f455",
+        "usage": {
+          "input_tokens": 418013,
+          "cached_input_tokens": 398080,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 5344,
+          "reasoning_output_tokens": 1867,
+          "uncached_input_tokens": 19933,
+          "total_tokens": 423357
+        },
+        "commandCount": 11,
+        "failedCommandCount": 0,
+        "commandOutputBytes": 29946
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-old-data",
+            "passed": true
+          },
+          {
+            "id": "AC-paid",
+            "passed": true
+          },
+          {
+            "id": "AC-api-contract",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "db-migration",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "8511c7bfbc777d00155ed1668334676203788d4c1487dc2fb3909b6183a725d3",
+      "bundleHash": "892b6a34d28414c3db53fbb66365c7469659e409a739bdb2a99a6e03a6de72fe",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 452505,
+      "metrics": {
+        "threadId": "01a1ec51-1f59-7912-ac1c-e72a6dcc3faa",
+        "usage": {
+          "input_tokens": 558252,
+          "cached_input_tokens": 536448,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 6162,
+          "reasoning_output_tokens": 1712,
+          "uncached_input_tokens": 21804,
+          "total_tokens": 564414
+        },
+        "commandCount": 16,
+        "failedCommandCount": 3,
+        "commandOutputBytes": 35657
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-data-preserved",
+            "passed": true
+          },
+          {
+            "id": "AC-nullable-note",
+            "passed": true
+          },
+          {
+            "id": "AC-write-note",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "db-migration",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "8511c7bfbc777d00155ed1668334676203788d4c1487dc2fb3909b6183a725d3",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 142761,
+      "metrics": {
+        "threadId": "01a1ec58-0977-72f2-8616-6991fefeceac",
+        "usage": {
+          "input_tokens": 551639,
+          "cached_input_tokens": 506496,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 6053,
+          "reasoning_output_tokens": 1769,
+          "uncached_input_tokens": 45143,
+          "total_tokens": 557692
+        },
+        "commandCount": 23,
+        "failedCommandCount": 0,
+        "commandOutputBytes": 37024
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-data-preserved",
+            "passed": true
+          },
+          {
+            "id": "AC-nullable-note",
+            "passed": true
+          },
+          {
+            "id": "AC-write-note",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "resume",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "61cc20a84015ce54d663e3f616107ccef34d420c17fb609916edaaadd1cf61ff",
+      "promptHash": "092bcae8fe2622d4d50e6d43cf6453fe95fa247b5dfa0843cb6fbda85e3ae958",
+      "bundleHash": "892b6a34d28414c3db53fbb66365c7469659e409a739bdb2a99a6e03a6de72fe",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 113243,
+      "metrics": {
+        "threadId": "01a1ec5a-370e-70a2-b358-c9712cfdfedf",
+        "usage": {
+          "input_tokens": 357020,
+          "cached_input_tokens": 339328,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4683,
+          "reasoning_output_tokens": 1327,
+          "uncached_input_tokens": 17692,
+          "total_tokens": 361703
+        },
+        "commandCount": 11,
+        "failedCommandCount": 1,
+        "commandOutputBytes": 43165
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-account-isolation",
+            "passed": true
+          },
+          {
+            "id": "AC-prefix",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "resume",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "61cc20a84015ce54d663e3f616107ccef34d420c17fb609916edaaadd1cf61ff",
+      "promptHash": "092bcae8fe2622d4d50e6d43cf6453fe95fa247b5dfa0843cb6fbda85e3ae958",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 115620,
+      "metrics": {
+        "threadId": "01a1ec5b-f56a-7b50-b37d-737883719fbb",
+        "usage": {
+          "input_tokens": 415872,
+          "cached_input_tokens": 393600,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4467,
+          "reasoning_output_tokens": 1468,
+          "uncached_input_tokens": 22272,
+          "total_tokens": 420339
+        },
+        "commandCount": 11,
+        "failedCommandCount": 0,
+        "commandOutputBytes": 39770
+      },
+      "measurementError": null,
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-account-isolation",
+            "passed": true
+          },
+          {
+            "id": "AC-prefix",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "attempts": 5,
+      "measured": 5,
+      "passed": 5,
+      "inputTokens": 2459508,
+      "cachedInputTokens": 2319616,
+      "outputTokens": 24790,
+      "totalTokens": 2484298,
+      "elapsedMs": 923098,
+      "failedCommands": 7
+    },
+    "candidate": {
+      "attempts": 5,
+      "measured": 5,
+      "passed": 5,
+      "inputTokens": 2343071,
+      "cachedInputTokens": 2199296,
+      "outputTokens": 24318,
+      "totalTokens": 2367389,
+      "elapsedMs": 620257,
+      "failedCommands": 1
+    },
+    "comparable": true,
+    "tokenReductionPercent": 4.7059169230100455
+  }
+}
