@@ -44,6 +44,13 @@ export async function runInterviewTask({ root, task, model, effort, prefix, time
     if (!Array.isArray(questions) || questions.length > 20) throw new Error('질문 형식 오류');
   } catch (error) { planningError = error.message; }
   const planningPreservedSource = before === fingerprint(root);
+  if (planning.exitCode !== 0 || planning.timedOut || !planning.metrics || planningError || !planningPreservedSource) {
+    return { exitCode: 1, timedOut: planning.timedOut, elapsedMs: planning.elapsedMs, metrics: null,
+      measurementError: planning.measurementError || planningError || '질문 단계 실패 또는 제품 코드 변경으로 후속 모델 호출 중단',
+      phases, questions, questionCount: questions.length, reworkCount: 0, gradeAttempts: [],
+      quality: { passed: false, checks: [{ id: 'planning-completed', passed: false },
+        { id: 'planning-preserved-source', passed: planningPreservedSource }] }, ...(planningError ? { planningError } : {}) };
+  }
   const answer = `SYNTHETIC USER ANSWER (benchmark-authored, not a real user): ${task.prompt} 기존 계약과 위 범위로 진행한다. 테스트·설정·계약·설치된 하네스는 보존한다.`;
   const transcript = JSON.stringify({ questions, answer });
   const completionPrompt = `Use the installed $fullproject-workflow-harness skill at .agents/skills/fullproject-workflow-harness/SKILL.md.

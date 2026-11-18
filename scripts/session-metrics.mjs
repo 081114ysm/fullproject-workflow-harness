@@ -29,15 +29,17 @@ export function aggregateRuns(runs) {
   for (const variant of ['baseline', 'candidate']) {
     const selected = runs.filter(run => run.variant === variant);
     const measured = selected.filter(run => run.metrics);
+    const completeUsage = selected.length > 0 && measured.length === selected.length;
+    const sumUsage = key => completeUsage ? measured.reduce((sum, run) => sum + run.metrics.usage[key], 0) : null;
     totals[variant] = {
       attempts: selected.length, measured: measured.length,
       passed: selected.filter(run => run.quality.passed).length,
-      inputTokens: measured.reduce((sum, run) => sum + run.metrics.usage.input_tokens, 0),
-      cachedInputTokens: measured.reduce((sum, run) => sum + run.metrics.usage.cached_input_tokens, 0),
-      outputTokens: measured.reduce((sum, run) => sum + run.metrics.usage.output_tokens, 0),
-      totalTokens: measured.reduce((sum, run) => sum + run.metrics.usage.total_tokens, 0),
+      inputTokens: sumUsage('input_tokens'),
+      cachedInputTokens: sumUsage('cached_input_tokens'),
+      outputTokens: sumUsage('output_tokens'),
+      totalTokens: sumUsage('total_tokens'),
       elapsedMs: selected.reduce((sum, run) => sum + run.elapsedMs, 0),
-      failedCommands: measured.reduce((sum, run) => sum + run.metrics.failedCommandCount, 0),
+      failedCommands: completeUsage ? measured.reduce((sum, run) => sum + run.metrics.failedCommandCount, 0) : null,
       ...(selected.some(run => Number.isInteger(run.reworkCount)) ? {
         reworkCount: selected.reduce((sum, run) => sum + (run.reworkCount || 0), 0),
         questions: selected.reduce((sum, run) => sum + (run.questionCount || 0), 0),

@@ -10,6 +10,21 @@ import { runInterviewTask } from '../scripts/interview-evaluation.mjs';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
 
+test('질문 단계 실패나 사용량 누락은 구현·수정 모델 호출로 이어지지 않는다', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'interview-quota-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const task = cases.find(task => task.id === 'copy'); prepareFixture(root, source, task);
+  let calls = 0;
+  const result = await runInterviewTask({ root, task, model: 'SYNTHETIC-NO-MODEL', effort: 'medium', prefix: path.join(root, '.project-workflow/runtime/failure'), timeoutMs: 1000,
+    runSession: async (_root, _prompt, _model, _effort, prefix) => {
+      calls++; fs.writeFileSync(prefix + '.jsonl', '{"type":"error","message":"SYNTHETIC usage limit"}\n');
+      return { exitCode: 1, timedOut: false, elapsedMs: 1, metrics: null, measurementError: 'SYNTHETIC missing usage' };
+    }, gradeTask: () => { throw new Error('후속 채점·모델 호출이 없어야 함'); },
+  });
+  assert.equal(calls, 1); assert.equal(result.metrics, null); assert.equal(result.quality.passed, false);
+  assert.equal(result.reworkCount, 0); assert.deepEqual(result.gradeAttempts, []);
+});
+
 test('인터뷰 측정은 질문과 답변을 구현에 넘기고 실제 채점 실패 뒤 수정 횟수를 별도로 센다', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'interview-runner-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

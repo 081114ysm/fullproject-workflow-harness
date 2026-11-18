@@ -31,6 +31,10 @@ test('비교에 실패 실행을 포함하고 불완전한 쌍에는 절감률�
   assert.equal(both.baseline.attempts, 1);
   assert.equal(both.tokenReductionPercent, 0);
   assert.equal(aggregateRuns([{ ...run, variant: 'candidate' }]).tokenReductionPercent, null);
+  const incomplete = aggregateRuns([{ ...run, variant: 'baseline' }, { ...run, variant: 'candidate', metrics: null }]);
+  assert.equal(incomplete.candidate.totalTokens, null);
+  assert.equal(incomplete.candidate.failedCommands, null);
+  assert.equal(incomplete.tokenReductionPercent, null);
 });
 
 test('질문·답변·구현 파이프라인은 서로 다른 fresh exec만 합산한다', () => {
