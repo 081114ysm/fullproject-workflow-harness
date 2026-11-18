@@ -36,5 +36,8 @@
       "docs": { "paths": ["README.md", "docs/"], "checks": [] }
     }
   },
-  "context": { "viewports": [320, 768, 1280] }
+  "context": {
+    "viewports": [320, 768, 1280],
+    "reading": { "perCallBytes": 24000, "totalBytes": 240000, "smallFileBytes": 4096, "smallFileLines": 160, "maxFiles": 8 }
+  }
 }

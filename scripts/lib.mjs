@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { renderQaReport, mergeQaReport } from './qa-report.mjs';
+import { readingPolicy } from './reading-policy.mjs';
 
 export const STATE_DIR = '.project-workflow';
 export const ACTIVE_STATE = `${STATE_DIR}/runtime/active.json`;
@@ -123,6 +124,7 @@ export function validateConfig(config) {
   }
   const browserConfigured = !config.scope || Object.values(config.scope.areas).some(area => area.browser);
   if (config.context?.profile !== undefined) ensure(referencePath(config.context.profile), 'context.profile: 저장소 상대 파일 경로 필요');
+  if (config.context?.reading !== undefined) readingPolicy(config.context.reading);
   if (browserConfigured) ensure(Array.isArray(config.context?.viewports) && config.context.viewports.length > 0 && config.context.viewports.every(v => Number.isInteger(v) && v >= 240), 'context.viewports: 240 이상 정수 배열 필요');
   else ensure(!config.requireLiveApi && !config.qa?.automationRequired, '브라우저 필수 정책에는 browser: true 영역 필요');
   return config;

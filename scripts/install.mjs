@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { inside, ensure, sha, readJson, withLock, writeJson } from './lib.mjs';
 
 const ENTRIES = ['SKILL.md', 'README.md', 'docs', 'config', 'scripts', 'tests', 'examples', '.github', '.coderabbit.yaml', 'package.json', 'LICENSE'];
-const OPTIONAL = ['package-lock.json', 'THIRD_PARTY_NOTICES.md'];
+const OPTIONAL = ['vendor', 'package-lock.json', 'THIRD_PARTY_NOTICES.md'];
 const MANIFEST = '.harness-install.json';
 
 /** 번들에 포함된 일반 파일만 해시한다. 설치 경로의 링크는 거부한다. */
@@ -27,6 +27,7 @@ function inventory(root, entries) {
 function bundleAt(root) {
   const pkg = readJson(inside(root, 'package.json'));
   ensure(pkg.name === 'fullproject-workflow-harness' && /^\d+\.\d+\.\d+$/.test(pkg.version || ''), '버전이 있는 하네스 번들 필요');
+  if (orderVersion(pkg.version, '0.5.0') >= 0) ensure(fs.existsSync(inside(root, 'vendor/babel-parser/index.cjs')), '0.5.0 이상 번들에는 고정 parser가 필요함');
   const entries = [...ENTRIES, ...OPTIONAL.filter(name => fs.existsSync(inside(root, name)))];
   return { version: pkg.version, files: inventory(root, entries) };
 }

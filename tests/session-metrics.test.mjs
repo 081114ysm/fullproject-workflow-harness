@@ -15,6 +15,21 @@ test('세션 토큰에서 캐시와 추론을 이중 합산하지 않고 실패 
   assert.equal(measured.failedCommandCount, 1);
 });
 
+test('도구 항목은 셸 명령뿐 아니라 파일 수정·MCP·검색 완료도 포함한다', () => {
+  const events = stream({ input_tokens: 1000, cached_input_tokens: 800, output_tokens: 120 }).split('\n').map(line => JSON.parse(line));
+  const completed = events.pop();
+  const jsonl = [...events,
+    { type: 'item.completed', item: { type: 'file_change' } },
+    { type: 'item.completed', item: { type: 'mcp_tool_call' } },
+    { type: 'item.completed', item: { type: 'web_search' } },
+    { type: 'item.completed', item: { type: 'agent_message' } },
+    completed,
+  ].map(item => JSON.stringify(item)).join('\n');
+  const measured = sessionMetrics(jsonl);
+  assert.equal(measured.commandCount, 1); assert.equal(measured.toolItemCount, 4);
+  assert.equal(measured.toolItemsByType.file_change, 1);
+});
+
 test('미완료·중복 완료·잘못된 사용량을 추정치로 대체하지 않는다', () => {
   const valid = stream({ input_tokens: 1000, cached_input_tokens: 800, output_tokens: 120 });
   assert.throws(() => sessionMetrics(valid.split('\n').slice(0, 2).join('\n')), /각각 하나/);

@@ -72,6 +72,15 @@ node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs log --check
 
 ## 필요한 문서와 작업 템플릿
 
+v0.5는 `context read`로 관련 코드·문서·호출부 검색을 한 응답에 묶는다. 작은 파일은 한 번에 읽고 큰 JS·TS·JSX·Python 파일과 Markdown 문서는 심볼·제목·줄 범위로 좁힌다. 첫 조회가 세션 기록을 자동 생성하며, 같은 해시·구간은 재출력하지 않는다. 새 세션·컨텍스트 압축 뒤에는 다시 제공하고 누적 예산은 유지한다. [명령·기록·예산과 강제 범위](docs/rules/context-reading.md)
+
+```sh
+node scripts/harness.mjs context read --task orders --session work-01 --file apps/api/orders.ts --symbol parseLimit
+node scripts/harness.mjs context read --task orders --session work-01 --from .project-workflow/runtime/read-request.json
+```
+
+위 명령은 배포 원본 기준이며 소비 앱은 설치 경로의 scripts/harness.mjs를 쓴다. 각 read의 JSON 출력과 작업 누적 출력 예산을 적용하고, 실패·생략·미지원 문법을 표시한다. 일반 셸·다른 파일 도구를 차단하거나 모델의 전체 토큰을 제한하는 기능은 아니다. 실제 토큰·관찰 가능한 도구 항목 수·외부 채점 후 수정 요청·AC를 함께 비교하며 **이번 변경의 새 모델 토큰 절감률은 아직 측정하지 않았다.**
+
 영역별 `references`에 계약 문서를 연결하면 `brief`가 기획 영역과 실제 변경 영역에 맞는 문서를 선택한다. 선택 이유와 SHA-256을 제공하므로 같은 세션에서 이미 확인한 동일 문서의 재독을 줄일 수 있다. 웹 QA 문서는 웹 검증이 필요한 단계에 추가로 선택한다.
 
 ```json

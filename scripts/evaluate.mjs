@@ -9,9 +9,10 @@ import { parseArgs } from 'node:util';
 import { cases, prepareFixture } from '../examples/evaluation/fixture.mjs';
 import { aggregateRuns, sessionMetrics } from './session-metrics.mjs';
 import { interviewRequest, runInterviewTask } from './interview-evaluation.mjs';
+import { contextUsage } from './context-reader.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const entries = ['SKILL.md', 'README.md', 'docs', 'config', 'scripts', 'tests', 'examples', '.github', '.coderabbit.yaml', 'package.json', 'package-lock.json', 'LICENSE'];
+const entries = ['SKILL.md', 'README.md', 'docs', 'config', 'scripts', 'tests', 'examples', 'vendor', '.github', '.coderabbit.yaml', 'package.json', 'package-lock.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md'];
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 const execute = (executable, args, cwd = repository) => {
   const result = spawnSync(executable, args, { cwd, encoding: 'utf8', shell: false });
@@ -113,8 +114,11 @@ async function main() {
           : await runSession(root, prompt, values.model, values.effort, path.join(out, id), timeoutMs);
         const quality = session.quality || gradeTask();
         quality.passed = quality.passed && session.exitCode === 0 && !session.timedOut && Boolean(session.metrics);
+        let readingMetrics = null; let readingMetricsError;
+        try { readingMetrics = contextUsage(root); } catch (error) { readingMetricsError = error.message; }
         report.runs.push({ caseId: task.id, repeat, variant, fixtureHash: fixture.fixtureHash,
-          promptHash: digest(values.interview ? JSON.stringify([interviewRequest(task), task.prompt]) : prompt), bundleHash: digest(manifest), ...session, quality });
+          promptHash: digest(values.interview ? JSON.stringify([interviewRequest(task), task.prompt]) : prompt), bundleHash: digest(manifest),
+          ...session, quality, readingMetrics, ...(readingMetricsError ? { readingMetricsError } : {}) });
         report.summary = aggregateRuns(report.runs);
         fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify(report, null, 2) + '\n');
         console.log(JSON.stringify({ event: 'completed', id, tokens: session.metrics?.usage.total_tokens ?? null, passed: quality.passed, elapsedMs: session.elapsedMs }));

@@ -14,6 +14,7 @@ import {
 import { parseScenario, browserExecutionTimeout } from './browser-scenario.mjs';
 import { featureBrief, readCheckLog } from './agent-output.mjs';
 import { projectContext } from './context.mjs';
+import { contextReader } from './context-reader.mjs';
 
 const bundle = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -350,7 +351,7 @@ function compactStatus(root) {
 
 /**
  * CLI 인자를 해석하고 프로젝트 경로에 맞는 명령을 실행한다.
- * 조회 명령은 파일을 변경하지 않으며 상태 변경 명령은 프로젝트 lock 안에서 실행한다.
+ * 상태 조회는 읽기 전용이다. context 읽기 계측과 상태 변경은 전용 runtime과 lock을 사용한다.
  * @returns {object|string} JSON으로 출력할 명령 결과 또는 이슈 본문 문자열
  */
 function main(options) {
@@ -358,9 +359,11 @@ function main(options) {
   const root = fs.realpathSync(path.resolve(options.root || process.cwd()));
   if (options.help || !command || command === 'help') return {
     usage: 'node scripts/harness.mjs [--root 프로젝트] 명령 [옵션]',
-    commands: ['interview --from 질문.json [--compact]', 'answer --id 질문ID --choice 선택ID|--text 답변 --by 답변자 --file 근거경로 [--compact]', 'doctor', 'init', 'configure --from 설정.json', 'start --id 42-auth-login --areas web,api,db', 'restore --id 기능ID', 'brief', 'status [--compact]', 'log --check 검사이름 [--lines 30]', 'qa-report', 'browser-run --from 시나리오.json', 'approve --gate plan|pr --by 승인자 --file 증거경로', 'advance --to implement|review|qa|ready|pr|delivered [--url PR주소]', 'run 검사이름|all [--compact]', 'record --kind review|browser|coderabbit --file 증거.json', 'replan --reason 변경이유 [--areas web,api,db]', 'issue-body'],
+    context: '첫 context read가 세션을 자동 생성함. open·status의 추가 호출은 필요할 때만 사용',
+    commands: ['context open --task 작업ID --session 컨텍스트ID', 'context read --task 작업ID --session 컨텍스트ID --file 경로 [--symbol 이름 | --start 줄 --end 줄]', 'context read --task 작업ID --session 컨텍스트ID --from 조회묶음.json', 'context read --task 작업ID --session 컨텍스트ID --query 문자열 [--path 경로]', 'context status|reset|expand --task 작업ID [--session 컨텍스트ID] [--reason 이유]', 'interview --from 질문.json [--compact]', 'answer --id 질문ID --choice 선택ID|--text 답변 --by 답변자 --file 근거경로 [--compact]', 'doctor', 'init', 'configure --from 설정.json', 'start --id 42-auth-login --areas web,api,db', 'restore --id 기능ID', 'brief', 'status [--compact]', 'log --check 검사이름 [--lines 30]', 'qa-report', 'browser-run --from 시나리오.json', 'approve --gate plan|pr --by 승인자 --file 증거경로', 'advance --to implement|review|qa|ready|pr|delivered [--url PR주소]', 'run 검사이름|all [--compact]', 'record --kind review|browser|coderabbit --file 증거.json', 'replan --reason 변경이유 [--areas web,api,db]', 'issue-body'],
   };
   if (command === 'doctor') return doctor(root);
+  if (command === 'context') return contextReader(root, bundle, argument, options);
   if (command === 'brief') {
     const status = compactStatus(root);
     const config = status.configured ? loadConfig(root) : null;
@@ -437,7 +440,7 @@ function main(options) {
 try {
   const options = parse(process.argv.slice(2));
   const result = main(options);
-  console.log(typeof result === 'string' ? result : JSON.stringify(result, null, options.compact || options._[0] === 'brief' ? undefined : 2));
+  console.log(typeof result === 'string' ? result : JSON.stringify(result, null, options.compact || ['brief', 'context'].includes(options._[0]) ? undefined : 2));
 } catch (error) {
   console.error(`하네스 오류: ${error.message}`);
   process.exitCode = 1;

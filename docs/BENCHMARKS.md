@@ -35,6 +35,8 @@ API는 작은 Node 모듈, 데이터 검사는 임시 SQLite다. 모델이 수�
 
 ## 결과 파일
 
+v0.5부터 세션별 toolItemCount와 유형별 개수를 수집한다. CLI가 item.completed로 노출한 command_execution·file_change·mcp_tool_call·web_search 항목 수이며, 제공자가 숨긴 내부 호출이나 도구 내부의 여러 호출을 완전히 센 값은 아니다. 미계측 과거 실행은 0으로 대체하지 않는다. readingMetrics는 context 게이트웨이의 요청·중복 생략·바이트·거부 수다. 기록이 없으면 null이며 일반 셸의 읽기량을 의미하지 않는다. 전체 usage·AC·기존 reworkCount와 함께 비교한다.
+
 results.json에는 조건, 모든 실행의 실제 사용량·AC별 판정·오류와 요약이 있다. JSONL과 stderr에는 원시 실행 기록이 있으므로 측정 디렉터리에 보관한다. GitHub에는 확인한 결과 JSON과 README의 요약을 올린다. 준비 단계의 진단과 본 비교는 각각 조건을 밝혀 기록한다.
 
 ## 질문·답변부터 전달까지 비교

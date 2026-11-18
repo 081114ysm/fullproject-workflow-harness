@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { codeRabbitYaml } from './coderabbit-config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,6 +37,9 @@ for (const file of ['SKILL.md', 'LICENSE', 'README.md', 'scripts/harness.mjs', '
   assert(fs.existsSync(path.join(root, file)), `배포 필수 파일 누락: ${file}`);
 }
 const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
+const parserSource = fs.readFileSync(path.join(root, 'vendor/babel-parser/index.cjs'));
+const parserMetadata = JSON.parse(fs.readFileSync(path.join(root, 'vendor/babel-parser/upstream.json'), 'utf8'));
+assert.equal(createHash('sha256').update(parserSource).digest('hex'), parserMetadata.runtimeSha256, '번들 parser의 고정 원본 해시 불일치');
 assert(/^---\nname: fullproject-workflow-harness\ndescription: .+\nlicense: MIT\n---/.test(skill), '스킬 frontmatter 확인');
 assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'config/project.example.json'))).configured, false, '설정 예시는 자동 활성화하면 안 됨');
 assert.equal(fs.readFileSync(path.join(root, '.coderabbit.yaml'), 'utf8'), codeRabbitYaml('main', 'main'), 'CodeRabbit 배포 설정과 생성 원본이 다름');

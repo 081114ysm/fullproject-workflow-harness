@@ -14,6 +14,11 @@ export function sessionMetrics(jsonl) {
   }
   if (usage.cached_input_tokens > usage.input_tokens) throw new Error('캐시 입력이 전체 입력보다 큼');
   const commands = events.filter(event => event.type === 'item.completed' && event.item?.type === 'command_execution').map(event => event.item);
+  const toolTypes = new Set(['command_execution', 'file_change', 'mcp_tool_call', 'web_search']);
+  const toolItemsByType = {};
+  for (const event of events) if (event.type === 'item.completed' && toolTypes.has(event.item?.type)) {
+    toolItemsByType[event.item.type] = (toolItemsByType[event.item.type] || 0) + 1;
+  }
   return {
     threadId: threads[0].thread_id,
     usage: { ...usage, uncached_input_tokens: usage.input_tokens - usage.cached_input_tokens,
@@ -21,6 +26,7 @@ export function sessionMetrics(jsonl) {
     commandCount: commands.length,
     failedCommandCount: commands.filter(command => command.exit_code !== 0).length,
     commandOutputBytes: commands.reduce((total, command) => total + Buffer.byteLength(command.aggregated_output || ''), 0),
+    toolItemCount: Object.values(toolItemsByType).reduce((sum, count) => sum + count, 0), toolItemsByType,
   };
 }
 
@@ -40,6 +46,8 @@ export function aggregateRuns(runs) {
       totalTokens: sumUsage('total_tokens'),
       elapsedMs: selected.reduce((sum, run) => sum + run.elapsedMs, 0),
       failedCommands: completeUsage ? measured.reduce((sum, run) => sum + run.metrics.failedCommandCount, 0) : null,
+      toolItems: completeUsage && measured.every(run => Number.isInteger(run.metrics.toolItemCount))
+        ? measured.reduce((sum, run) => sum + run.metrics.toolItemCount, 0) : null,
       ...(selected.some(run => Number.isInteger(run.reworkCount)) ? {
         reworkCount: selected.reduce((sum, run) => sum + (run.reworkCount || 0), 0),
         questions: selected.reduce((sum, run) => sum + (run.questionCount || 0), 0),
@@ -66,7 +74,8 @@ export function pipelineMetrics(sessions) {
   const keys = new Set(metrics.flatMap(item => Object.keys(item.usage)));
   return { threadIds: metrics.map(item => item.threadId),
     usage: Object.fromEntries([...keys].map(key => [key, metrics.reduce((sum, item) => sum + (item.usage[key] || 0), 0)])),
-    ...Object.fromEntries(['commandCount', 'failedCommandCount', 'commandOutputBytes'].map(key => [key, metrics.reduce((sum, item) => sum + item[key], 0)])) };
+    ...Object.fromEntries(['commandCount', 'failedCommandCount', 'commandOutputBytes'].map(key => [key, metrics.reduce((sum, item) => sum + item[key], 0)])),
+    ...(metrics.every(item => Number.isInteger(item.toolItemCount)) ? { toolItemCount: metrics.reduce((sum, item) => sum + item.toolItemCount, 0) } : {}) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
