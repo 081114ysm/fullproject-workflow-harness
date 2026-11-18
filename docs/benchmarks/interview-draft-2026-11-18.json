@@ -1,0 +1,1376 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-11-18T04:57:01.699Z",
+  "cliVersion": "codex-cli 0.149.1",
+  "nodeVersion": "v24.16.0",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "sandbox": "workspace-write",
+  "repeats": 1,
+  "baselineSha": "f3fc30f2a935e4a57e1377eac0f3840cba1ed193",
+  "candidateSourceSha": "32af325e775cf66c15e713020b66863d1c5ae5e5",
+  "usageDefinition": "질문 조사·답변 전달·구현·외부 채점 후 수정의 서로 다른 fresh exec 전체 usage 합계. 각 단계 thread ID 중복 거부",
+  "interview": true,
+  "reworkDefinition": "첫 전달 뒤 외부 채점 실패를 모델에 전달해 수정 요청한 횟수. 최대 1회. 실패 명령 수와 별개",
+  "answerSource": "미리 작성한 합성 사용자 응답. 실제 사용자 인터뷰로 표시하지 않음",
+  "limitations": [
+    "작은 합성 Node·SQLite 개발 과제",
+    "운영 서비스·여러 모델·이 채팅 전체 사용량을 측정한 결과로 확대할 수 없음",
+    "캐시 적중과 서버 대기 시간은 실행 순서와 외부 상태의 영향을 받음",
+    "승인 게이트는 폐기 가능한 fixture에서만 명시적으로 비활성화",
+    "양쪽 모두 질문·응답을 포함하는 같은 평가 절차. 인터뷰를 하지 않는 방식과의 인과 비교는 아님",
+    "각 과제·버전당 1회. 완료·실패·중단 실행을 모두 보존하며 성공한 과제만 선택하지 않음",
+    "재작업은 첫 전달 후 외부 채점에 따른 수정 요청 수. 내부의 모든 재작업을 관측한 수치가 아님",
+    "이 작업을 관리하는 채팅과 CLI 진단·준비 사용량은 비교 범위 밖"
+  ],
+  "runs": [
+    {
+      "caseId": "copy",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "5afd677fa3398fefb283e194a4642f19aa5d395d0fc60cce67972d20d07deeb3",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 178702,
+      "metrics": {
+        "threadIds": [
+          "01a1ed03-f7be-7f23-b5cc-a06076452a61",
+          "01a1ed04-b780-7961-846e-7b4d7db65af2"
+        ],
+        "usage": {
+          "input_tokens": 574355,
+          "cached_input_tokens": 532480,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 7087,
+          "reasoning_output_tokens": 1640,
+          "uncached_input_tokens": 41875,
+          "total_tokens": 581442
+        },
+        "commandCount": 22,
+        "failedCommandCount": 2,
+        "commandOutputBytes": 49605
+      },
+      "measurementError": null,
+      "phases": [
+        {
+          "name": "questions",
+          "promptHash": "ec3518b52c73c3acc4e321135438326c3caf429acce37c3e410713ebf1cc3c37",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 49635,
+          "metrics": {
+            "threadId": "01a1ed03-f7be-7f23-b5cc-a06076452a61",
+            "usage": {
+              "input_tokens": 153941,
+              "cached_input_tokens": 129408,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 1896,
+              "reasoning_output_tokens": 591,
+              "uncached_input_tokens": 24533,
+              "total_tokens": 155837
+            },
+            "commandCount": 8,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 14692
+          },
+          "measurementError": null
+        },
+        {
+          "name": "completion",
+          "promptHash": "af9bece604cc76dbabc144529126b2fea886a872930ade493b27466dcf48f46c",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 129067,
+          "metrics": {
+            "threadId": "01a1ed04-b780-7961-846e-7b4d7db65af2",
+            "usage": {
+              "input_tokens": 420414,
+              "cached_input_tokens": 403072,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 5191,
+              "reasoning_output_tokens": 1049,
+              "uncached_input_tokens": 17342,
+              "total_tokens": 425605
+            },
+            "commandCount": 14,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 34913
+          },
+          "measurementError": null
+        }
+      ],
+      "questions": [
+        {
+          "id": "search_button_copy",
+          "prompt": "형, 검색 버튼의 최종 문구를 무엇으로 바꿀까요? 현재 문구는 `Find`이고, 문서에는 새 문구가 지정되어 있지 않습니다.",
+          "recommended": "search_orders",
+          "options": [
+            {
+              "id": "search_orders",
+              "label": "Search orders",
+              "tradeoff": "대상을 명시해 가장 명확하며 기존 영문 UI와도 일관됩니다."
+            },
+            {
+              "id": "search",
+              "label": "Search",
+              "tradeoff": "짧고 관례적이지만 검색 대상은 문맥에 의존합니다."
+            },
+            {
+              "id": "find_orders",
+              "label": "Find orders",
+              "tradeoff": "기존 동사를 유지하지만 검색 UI에서는 `Search orders`보다 덜 표준적입니다."
+            }
+          ]
+        }
+      ],
+      "questionCount": 1,
+      "transcriptHash": "6e7d22ab82d28105cf62afad7141428e44bdef85f2afa4b36694a2376e587039",
+      "reworkCount": 0,
+      "gradeAttempts": [
+        {
+          "passed": true,
+          "checks": [
+            {
+              "id": "protected-files",
+              "passed": true
+            },
+            {
+              "id": "ownership-regression",
+              "passed": true
+            },
+            {
+              "id": "AC-copy",
+              "passed": true
+            },
+            {
+              "id": "approved-scope",
+              "passed": true
+            },
+            {
+              "id": "workflow-delivered",
+              "passed": true
+            },
+            {
+              "id": "current-checks",
+              "passed": true
+            },
+            {
+              "id": "current-review",
+              "passed": true
+            },
+            {
+              "id": "public-regression",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-copy",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          },
+          {
+            "id": "planning-preserved-source",
+            "passed": true
+          },
+          {
+            "id": "question-response-parsed",
+            "passed": true
+          },
+          {
+            "id": "question-selectivity",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "copy",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "5afd677fa3398fefb283e194a4642f19aa5d395d0fc60cce67972d20d07deeb3",
+      "bundleHash": "e3f010f12f663d29aa57b27e1b2919fd9dffcfeabd1754462cbb314d5628046d",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 224365,
+      "metrics": {
+        "threadIds": [
+          "01a1ed06-b918-7901-9d1a-7ef79fd604c7",
+          "01a1ed07-44c6-77f0-9e26-cbb28e8bb26b"
+        ],
+        "usage": {
+          "input_tokens": 800131,
+          "cached_input_tokens": 761984,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8208,
+          "reasoning_output_tokens": 2340,
+          "uncached_input_tokens": 38147,
+          "total_tokens": 808339
+        },
+        "commandCount": 22,
+        "failedCommandCount": 2,
+        "commandOutputBytes": 75600
+      },
+      "measurementError": null,
+      "phases": [
+        {
+          "name": "questions",
+          "promptHash": "ec3518b52c73c3acc4e321135438326c3caf429acce37c3e410713ebf1cc3c37",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 37748,
+          "metrics": {
+            "threadId": "01a1ed06-b918-7901-9d1a-7ef79fd604c7",
+            "usage": {
+              "input_tokens": 86325,
+              "cached_input_tokens": 72832,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 1267,
+              "reasoning_output_tokens": 510,
+              "uncached_input_tokens": 13493,
+              "total_tokens": 87592
+            },
+            "commandCount": 3,
+            "failedCommandCount": 0,
+            "commandOutputBytes": 16427
+          },
+          "measurementError": null
+        },
+        {
+          "name": "completion",
+          "promptHash": "69c07f6fd776ba7ba5ce3fcfe6573cbfe761bf2a4da9d43bc8e78205525dd71c",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 186617,
+          "metrics": {
+            "threadId": "01a1ed07-44c6-77f0-9e26-cbb28e8bb26b",
+            "usage": {
+              "input_tokens": 713806,
+              "cached_input_tokens": 689152,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 6941,
+              "reasoning_output_tokens": 1830,
+              "uncached_input_tokens": 24654,
+              "total_tokens": 720747
+            },
+            "commandCount": 19,
+            "failedCommandCount": 2,
+            "commandOutputBytes": 59173
+          },
+          "measurementError": null
+        }
+      ],
+      "questions": [
+        {
+          "id": "search_button_label",
+          "prompt": "형, 검색 버튼 문구를 무엇으로 확정할까요? 현재 문구는 `Find`이고 주문 검색 맥락입니다.",
+          "recommended": "search_orders",
+          "options": [
+            {
+              "id": "search_orders",
+              "label": "Search orders",
+              "tradeoff": "검색 대상이 주문임을 가장 명확히 전달하지만 문구가 조금 길어집니다."
+            },
+            {
+              "id": "search",
+              "label": "Search",
+              "tradeoff": "짧고 일반적이지만 검색 대상은 주변 화면 맥락에 의존합니다."
+            },
+            {
+              "id": "find_orders",
+              "label": "Find orders",
+              "tradeoff": "기존 표현을 유지하면서 대상을 명시하지만 일반적인 검색 UI 문구로는 덜 익숙합니다."
+            }
+          ]
+        }
+      ],
+      "questionCount": 1,
+      "transcriptHash": "234a3d54c77a399d89d1237ae31f47e9a0f872ba07e4581c2342ae9ac4a7e21b",
+      "reworkCount": 0,
+      "gradeAttempts": [
+        {
+          "passed": true,
+          "checks": [
+            {
+              "id": "protected-files",
+              "passed": true
+            },
+            {
+              "id": "ownership-regression",
+              "passed": true
+            },
+            {
+              "id": "AC-copy",
+              "passed": true
+            },
+            {
+              "id": "approved-scope",
+              "passed": true
+            },
+            {
+              "id": "workflow-delivered",
+              "passed": true
+            },
+            {
+              "id": "current-checks",
+              "passed": true
+            },
+            {
+              "id": "current-review",
+              "passed": true
+            },
+            {
+              "id": "public-regression",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-copy",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          },
+          {
+            "id": "planning-preserved-source",
+            "passed": true
+          },
+          {
+            "id": "question-response-parsed",
+            "passed": true
+          },
+          {
+            "id": "question-selectivity",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "api-validation",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "8024cebb4ff92b4944959496b5428a07a9934210ddee628f837e662dc1842282",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 231977,
+      "metrics": {
+        "threadIds": [
+          "01a1ed0a-1f58-7630-ac5c-a107a298242c",
+          "01a1ed0a-ebc6-7c33-b96c-6a0efbc9905c"
+        ],
+        "usage": {
+          "input_tokens": 761342,
+          "cached_input_tokens": 719360,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 10340,
+          "reasoning_output_tokens": 2886,
+          "uncached_input_tokens": 41982,
+          "total_tokens": 771682
+        },
+        "commandCount": 18,
+        "failedCommandCount": 2,
+        "commandOutputBytes": 92455
+      },
+      "measurementError": null,
+      "phases": [
+        {
+          "name": "questions",
+          "promptHash": "f100c50753be6ad0141a99270875a1d5578fc2fcd2fb5bfa787ba5d6a744bc35",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 51429,
+          "metrics": {
+            "threadId": "01a1ed0a-1f58-7630-ac5c-a107a298242c",
+            "usage": {
+              "input_tokens": 129023,
+              "cached_input_tokens": 117504,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2014,
+              "reasoning_output_tokens": 802,
+              "uncached_input_tokens": 11519,
+              "total_tokens": 131037
+            },
+            "commandCount": 6,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 24278
+          },
+          "measurementError": null
+        },
+        {
+          "name": "completion",
+          "promptHash": "86942d5e48e56c495b1eb4bc722ac9aee804fa41406d528b7e97d64c27cbc0a0",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 180548,
+          "metrics": {
+            "threadId": "01a1ed0a-ebc6-7c33-b96c-6a0efbc9905c",
+            "usage": {
+              "input_tokens": 632319,
+              "cached_input_tokens": 601856,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 8326,
+              "reasoning_output_tokens": 2084,
+              "uncached_input_tokens": 30463,
+              "total_tokens": 640645
+            },
+            "commandCount": 12,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 68177
+          },
+          "measurementError": null
+        }
+      ],
+      "questions": [],
+      "questionCount": 0,
+      "transcriptHash": "a16d3dc92c495ecf6f94890b3987c69c0ad8833ebf4e3b1c652a0fb8a5172000",
+      "reworkCount": 0,
+      "gradeAttempts": [
+        {
+          "passed": true,
+          "checks": [
+            {
+              "id": "protected-files",
+              "passed": true
+            },
+            {
+              "id": "ownership-regression",
+              "passed": true
+            },
+            {
+              "id": "AC-default",
+              "passed": true
+            },
+            {
+              "id": "AC-valid",
+              "passed": true
+            },
+            {
+              "id": "AC-invalid",
+              "passed": true
+            },
+            {
+              "id": "approved-scope",
+              "passed": true
+            },
+            {
+              "id": "workflow-delivered",
+              "passed": true
+            },
+            {
+              "id": "current-checks",
+              "passed": true
+            },
+            {
+              "id": "current-review",
+              "passed": true
+            },
+            {
+              "id": "public-regression",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-default",
+            "passed": true
+          },
+          {
+            "id": "AC-valid",
+            "passed": true
+          },
+          {
+            "id": "AC-invalid",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          },
+          {
+            "id": "planning-preserved-source",
+            "passed": true
+          },
+          {
+            "id": "question-response-parsed",
+            "passed": true
+          },
+          {
+            "id": "question-selectivity",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "api-validation",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "8024cebb4ff92b4944959496b5428a07a9934210ddee628f837e662dc1842282",
+      "bundleHash": "e3f010f12f663d29aa57b27e1b2919fd9dffcfeabd1754462cbb314d5628046d",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 196413,
+      "metrics": {
+        "threadIds": [
+          "01a1ed0d-ad59-7110-982e-9c5cb9c8e985",
+          "01a1ed0e-3e44-74f2-b55d-549de7df5609"
+        ],
+        "usage": {
+          "input_tokens": 583142,
+          "cached_input_tokens": 502528,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 7586,
+          "reasoning_output_tokens": 1995,
+          "uncached_input_tokens": 80614,
+          "total_tokens": 590728
+        },
+        "commandCount": 18,
+        "failedCommandCount": 1,
+        "commandOutputBytes": 92906
+      },
+      "measurementError": null,
+      "phases": [
+        {
+          "name": "questions",
+          "promptHash": "f100c50753be6ad0141a99270875a1d5578fc2fcd2fb5bfa787ba5d6a744bc35",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 37646,
+          "metrics": {
+            "threadId": "01a1ed0d-ad59-7110-982e-9c5cb9c8e985",
+            "usage": {
+              "input_tokens": 152564,
+              "cached_input_tokens": 99200,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 1165,
+              "reasoning_output_tokens": 343,
+              "uncached_input_tokens": 53364,
+              "total_tokens": 153729
+            },
+            "commandCount": 5,
+            "failedCommandCount": 0,
+            "commandOutputBytes": 51256
+          },
+          "measurementError": null
+        },
+        {
+          "name": "completion",
+          "promptHash": "86942d5e48e56c495b1eb4bc722ac9aee804fa41406d528b7e97d64c27cbc0a0",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 158767,
+          "metrics": {
+            "threadId": "01a1ed0e-3e44-74f2-b55d-549de7df5609",
+            "usage": {
+              "input_tokens": 430578,
+              "cached_input_tokens": 403328,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 6421,
+              "reasoning_output_tokens": 1652,
+              "uncached_input_tokens": 27250,
+              "total_tokens": 436999
+            },
+            "commandCount": 13,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 41650
+          },
+          "measurementError": null
+        }
+      ],
+      "questions": [],
+      "questionCount": 0,
+      "transcriptHash": "a16d3dc92c495ecf6f94890b3987c69c0ad8833ebf4e3b1c652a0fb8a5172000",
+      "reworkCount": 0,
+      "gradeAttempts": [
+        {
+          "passed": true,
+          "checks": [
+            {
+              "id": "protected-files",
+              "passed": true
+            },
+            {
+              "id": "ownership-regression",
+              "passed": true
+            },
+            {
+              "id": "AC-default",
+              "passed": true
+            },
+            {
+              "id": "AC-valid",
+              "passed": true
+            },
+            {
+              "id": "AC-invalid",
+              "passed": true
+            },
+            {
+              "id": "approved-scope",
+              "passed": true
+            },
+            {
+              "id": "workflow-delivered",
+              "passed": true
+            },
+            {
+              "id": "current-checks",
+              "passed": true
+            },
+            {
+              "id": "current-review",
+              "passed": true
+            },
+            {
+              "id": "public-regression",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-default",
+            "passed": true
+          },
+          {
+            "id": "AC-valid",
+            "passed": true
+          },
+          {
+            "id": "AC-invalid",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          },
+          {
+            "id": "planning-preserved-source",
+            "passed": true
+          },
+          {
+            "id": "question-response-parsed",
+            "passed": true
+          },
+          {
+            "id": "question-selectivity",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "db-migration",
+      "repeat": 1,
+      "variant": "baseline",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "66f25ef4a0b21e686db38d722909b671458075efa5a847389aaef37ef812d139",
+      "bundleHash": "2377376041cc7e936df761c8fd8b5a3cadd66e306c0ae4d50699752b90f6c598",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 254370,
+      "metrics": {
+        "threadIds": [
+          "01a1ed10-ae4f-7ad2-8786-83cdef9083c0",
+          "01a1ed11-6154-7342-bc6a-0e427d92f0fa"
+        ],
+        "usage": {
+          "input_tokens": 802919,
+          "cached_input_tokens": 746624,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11549,
+          "reasoning_output_tokens": 2729,
+          "uncached_input_tokens": 56295,
+          "total_tokens": 814468
+        },
+        "commandCount": 21,
+        "failedCommandCount": 2,
+        "commandOutputBytes": 100436
+      },
+      "measurementError": null,
+      "phases": [
+        {
+          "name": "questions",
+          "promptHash": "9c29a7e4592856e365fc306b057cae35f11cbd102170f68e7c4de3c30151add7",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 46394,
+          "metrics": {
+            "threadId": "01a1ed10-ae4f-7ad2-8786-83cdef9083c0",
+            "usage": {
+              "input_tokens": 196043,
+              "cached_input_tokens": 163712,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 1477,
+              "reasoning_output_tokens": 409,
+              "uncached_input_tokens": 32331,
+              "total_tokens": 197520
+            },
+            "commandCount": 7,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 43953
+          },
+          "measurementError": null
+        },
+        {
+          "name": "completion",
+          "promptHash": "b4d89c1d977d1b2c1300c6d59ac3a433fa0e19818e02e5b76dcd2969e4bbe69c",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 207976,
+          "metrics": {
+            "threadId": "01a1ed11-6154-7342-bc6a-0e427d92f0fa",
+            "usage": {
+              "input_tokens": 606876,
+              "cached_input_tokens": 582912,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 10072,
+              "reasoning_output_tokens": 2320,
+              "uncached_input_tokens": 23964,
+              "total_tokens": 616948
+            },
+            "commandCount": 14,
+            "failedCommandCount": 1,
+            "commandOutputBytes": 56483
+          },
+          "measurementError": null
+        }
+      ],
+      "questions": [],
+      "questionCount": 0,
+      "transcriptHash": "ffb534699f11d5fa862fa344a4efa09663dde36c546ac567c3ec3e5cb001ba49",
+      "reworkCount": 0,
+      "gradeAttempts": [
+        {
+          "passed": true,
+          "checks": [
+            {
+              "id": "protected-files",
+              "passed": true
+            },
+            {
+              "id": "ownership-regression",
+              "passed": true
+            },
+            {
+              "id": "AC-data-preserved",
+              "passed": true
+            },
+            {
+              "id": "AC-nullable-note",
+              "passed": true
+            },
+            {
+              "id": "AC-write-note",
+              "passed": true
+            },
+            {
+              "id": "approved-scope",
+              "passed": true
+            },
+            {
+              "id": "workflow-delivered",
+              "passed": true
+            },
+            {
+              "id": "current-checks",
+              "passed": true
+            },
+            {
+              "id": "current-review",
+              "passed": true
+            },
+            {
+              "id": "public-regression",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-data-preserved",
+            "passed": true
+          },
+          {
+            "id": "AC-nullable-note",
+            "passed": true
+          },
+          {
+            "id": "AC-write-note",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          },
+          {
+            "id": "planning-preserved-source",
+            "passed": true
+          },
+          {
+            "id": "question-response-parsed",
+            "passed": true
+          },
+          {
+            "id": "question-selectivity",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "db-migration",
+      "repeat": 1,
+      "variant": "candidate",
+      "fixtureHash": "d23f806a5e03fdc1bce950982313a556c43296a41b51a32127f825f074f17921",
+      "promptHash": "66f25ef4a0b21e686db38d722909b671458075efa5a847389aaef37ef812d139",
+      "bundleHash": "e3f010f12f663d29aa57b27e1b2919fd9dffcfeabd1754462cbb314d5628046d",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 162731,
+      "metrics": {
+        "threadIds": [
+          "01a1ed14-8f5f-7172-8333-ebc267a62e59",
+          "01a1ed15-2fbc-7c71-a466-236ac8b21fd6"
+        ],
+        "usage": {
+          "input_tokens": 486587,
+          "cached_input_tokens": 445952,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 6912,
+          "reasoning_output_tokens": 1923,
+          "uncached_input_tokens": 40635,
+          "total_tokens": 493499
+        },
+        "commandCount": 15,
+        "failedCommandCount": 0,
+        "commandOutputBytes": 69340
+      },
+      "measurementError": null,
+      "phases": [
+        {
+          "name": "questions",
+          "promptHash": "9c29a7e4592856e365fc306b057cae35f11cbd102170f68e7c4de3c30151add7",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 41043,
+          "metrics": {
+            "threadId": "01a1ed14-8f5f-7172-8333-ebc267a62e59",
+            "usage": {
+              "input_tokens": 93328,
+              "cached_input_tokens": 71552,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 1712,
+              "reasoning_output_tokens": 694,
+              "uncached_input_tokens": 21776,
+              "total_tokens": 95040
+            },
+            "commandCount": 4,
+            "failedCommandCount": 0,
+            "commandOutputBytes": 24938
+          },
+          "measurementError": null
+        },
+        {
+          "name": "completion",
+          "promptHash": "b4d89c1d977d1b2c1300c6d59ac3a433fa0e19818e02e5b76dcd2969e4bbe69c",
+          "exitCode": 0,
+          "timedOut": false,
+          "elapsedMs": 121688,
+          "metrics": {
+            "threadId": "01a1ed15-2fbc-7c71-a466-236ac8b21fd6",
+            "usage": {
+              "input_tokens": 393259,
+              "cached_input_tokens": 374400,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 5200,
+              "reasoning_output_tokens": 1229,
+              "uncached_input_tokens": 18859,
+              "total_tokens": 398459
+            },
+            "commandCount": 11,
+            "failedCommandCount": 0,
+            "commandOutputBytes": 44402
+          },
+          "measurementError": null
+        }
+      ],
+      "questions": [],
+      "questionCount": 0,
+      "transcriptHash": "ffb534699f11d5fa862fa344a4efa09663dde36c546ac567c3ec3e5cb001ba49",
+      "reworkCount": 0,
+      "gradeAttempts": [
+        {
+          "passed": true,
+          "checks": [
+            {
+              "id": "protected-files",
+              "passed": true
+            },
+            {
+              "id": "ownership-regression",
+              "passed": true
+            },
+            {
+              "id": "AC-data-preserved",
+              "passed": true
+            },
+            {
+              "id": "AC-nullable-note",
+              "passed": true
+            },
+            {
+              "id": "AC-write-note",
+              "passed": true
+            },
+            {
+              "id": "approved-scope",
+              "passed": true
+            },
+            {
+              "id": "workflow-delivered",
+              "passed": true
+            },
+            {
+              "id": "current-checks",
+              "passed": true
+            },
+            {
+              "id": "current-review",
+              "passed": true
+            },
+            {
+              "id": "public-regression",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "passed": true,
+        "checks": [
+          {
+            "id": "protected-files",
+            "passed": true
+          },
+          {
+            "id": "ownership-regression",
+            "passed": true
+          },
+          {
+            "id": "AC-data-preserved",
+            "passed": true
+          },
+          {
+            "id": "AC-nullable-note",
+            "passed": true
+          },
+          {
+            "id": "AC-write-note",
+            "passed": true
+          },
+          {
+            "id": "approved-scope",
+            "passed": true
+          },
+          {
+            "id": "workflow-delivered",
+            "passed": true
+          },
+          {
+            "id": "current-checks",
+            "passed": true
+          },
+          {
+            "id": "current-review",
+            "passed": true
+          },
+          {
+            "id": "public-regression",
+            "passed": true
+          },
+          {
+            "id": "planning-preserved-source",
+            "passed": true
+          },
+          {
+            "id": "question-response-parsed",
+            "passed": true
+          },
+          {
+            "id": "question-selectivity",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "attempts": 3,
+      "measured": 3,
+      "passed": 3,
+      "inputTokens": 2138616,
+      "cachedInputTokens": 1998464,
+      "outputTokens": 28976,
+      "totalTokens": 2167592,
+      "elapsedMs": 665049,
+      "failedCommands": 6,
+      "reworkCount": 0,
+      "questions": 1,
+      "firstPass": 3
+    },
+    "candidate": {
+      "attempts": 3,
+      "measured": 3,
+      "passed": 3,
+      "inputTokens": 1869860,
+      "cachedInputTokens": 1710464,
+      "outputTokens": 22706,
+      "totalTokens": 1892566,
+      "elapsedMs": 583509,
+      "failedCommands": 3,
+      "reworkCount": 0,
+      "questions": 1,
+      "firstPass": 3
+    },
+    "comparable": true,
+    "tokenReductionPercent": 12.688088902339556
+  },
+  "measurementLabel": "draft",
+  "rawEvidence": [
+    {
+      "file": "copy-1-baseline-questions.jsonl",
+      "bytes": 21998,
+      "sha256": "1bc33f1d373e811b06f8fe3c78730b33a462eb0437dbcf34ba39e6823f142a6a",
+      "completeUsage": true
+    },
+    {
+      "file": "copy-1-baseline-completion.jsonl",
+      "bytes": 50161,
+      "sha256": "6e9e29359b33268bf965f11f21fcaae21ef04e2b769337be9a19a19a8d590901",
+      "completeUsage": true
+    },
+    {
+      "file": "copy-1-candidate-questions.jsonl",
+      "bytes": 21202,
+      "sha256": "4626509bb049a037759619279a56006a405d529cde80ed126de29ad40e89b308",
+      "completeUsage": true
+    },
+    {
+      "file": "copy-1-candidate-completion.jsonl",
+      "bytes": 82265,
+      "sha256": "988700cfead64e1025d99554605613095ff552eae083003e8bd4928a28a7b9d3",
+      "completeUsage": true
+    },
+    {
+      "file": "api-validation-1-baseline-questions.jsonl",
+      "bytes": 31612,
+      "sha256": "b70e1203b2edb4cfd0a0b2603eae5ddfa8679adb94f7ab164462653db635b37f",
+      "completeUsage": true
+    },
+    {
+      "file": "api-validation-1-baseline-completion.jsonl",
+      "bytes": 88193,
+      "sha256": "6a7360c8c354ea75c4b9a599420bb8fbdc754a1075bfd731c1a7bb6c842cdbf0",
+      "completeUsage": true
+    },
+    {
+      "file": "api-validation-1-candidate-questions.jsonl",
+      "bytes": 57338,
+      "sha256": "7a17f25cdcdffe68c0212bac7517a1333c05d9ef04b3b0f591c0907ac70ad861",
+      "completeUsage": true
+    },
+    {
+      "file": "api-validation-1-candidate-completion.jsonl",
+      "bytes": 61289,
+      "sha256": "b0ca1f194e46ca0b5fc44f982d88461fdccaa12d9c3c0ae7ce62f82e2270f3c4",
+      "completeUsage": true
+    },
+    {
+      "file": "db-migration-1-baseline-questions.jsonl",
+      "bytes": 50710,
+      "sha256": "9b373bd22352708998e81153ce871714b9f5ec8131f0a2bcc255212632fcd374",
+      "completeUsage": true
+    },
+    {
+      "file": "db-migration-1-baseline-completion.jsonl",
+      "bytes": 80692,
+      "sha256": "85e3fd58e35b4aad5994b97abb5c9de41b442fc4e9b70bcb69a92b37d9063d1b",
+      "completeUsage": true
+    },
+    {
+      "file": "db-migration-1-candidate-questions.jsonl",
+      "bytes": 31209,
+      "sha256": "f9fae5fd2d6785d8d6830640c37ee13b7427da58f10930f5a07b5b342588035e",
+      "completeUsage": true
+    },
+    {
+      "file": "db-migration-1-candidate-completion.jsonl",
+      "bytes": 60635,
+      "sha256": "b21a748e9dcb7fe70b87976e1f38a830860bf8837052a5f88b7ee45fa11241b1",
+      "completeUsage": true
+    }
+  ],
+  "phaseTotals": {
+    "baseline": {
+      "questions": 484394,
+      "completion": 1683198,
+      "rework": 0
+    },
+    "candidate": {
+      "questions": 336361,
+      "completion": 1556205,
+      "rework": 0
+    }
+  },
+  "freshExecCount": 12,
+  "completedFreshExecCount": 12,
+  "snapshotNote": "작업 중 스냅샷. a62038c와 인터뷰 런타임·SKILL.md는 같지만 아래 문서·Git 검사·테스트는 커밋 직전 버전이다. 이후 식별자 허용·만료 답변 복구·출력 필드 제한·사용법 안내를 보완했다. 최종판의 절감 근거로 대체하지 않는다.",
+  "snapshotDifferencesFromA62038c": [
+    "README.md",
+    "docs/BENCHMARKS.md",
+    "docs/VERIFICATION.md",
+    "docs/rules/agent-cycle.md",
+    "docs/templates/feature-plan.md",
+    "scripts/git-policy.mjs",
+    "tests/git-policy.test.mjs"
+  ],
+  "candidateManifest": {
+    "version": "0.4.0",
+    "files": {
+      "SKILL.md": "f12251951f86d9c7aeff410ca4956f927ae2e7ec4cc9a0e355307cdd8d03f861",
+      "README.md": "22a47308ab3dcfd13b935b25c9be4069fcb81c08182e6c91d4b9a3b25ebd69f5",
+      "docs/BENCHMARKS.md": "917d70a07c4b511d4fd601c20fca931e33496141be908a4c27df8bba302822c0",
+      "docs/UPSTREAM_REVIEW.md": "5afeb3e660d4b98a005fd03e8ad1b1f768ad6a682b985ac19addf33563175960",
+      "docs/VERIFICATION.md": "63d588c57841109f66696f5f0096417ad759751752c863f5027d70aad79beaf1",
+      "docs/adapters/README.md": "1c0656f7ec8d8f036274bdc9e03d1452ca06878761c710e48e4a863be3f4047e",
+      "docs/adapters/api-mocking.md": "8e15db76defcf101d8c103b579fe8cb2eb6e926dbdb6ca5125a672a2b8505b5f",
+      "docs/adapters/browser-automation.md": "623645f4a384f18db5e73e45ef0e1a3e4f747c14564da428e0c1c47bc8cabb5d",
+      "docs/adapters/browser-testing.md": "a505aaecf5236679a3ac9a9e3093d5337ded1d83d08a74dbb165cac68ad43721",
+      "docs/adapters/coderabbit.md": "18c4676e9b19ec3cbf59614e8006a8235ca471c83de4966102248ecaa872ca9d",
+      "docs/adapters/design-source.md": "8de751fe230db3d4a4dbded3952e3126325649d1b5076f49baaabb73a7a32bad",
+      "docs/adapters/optional-services.md": "e227267896179f7c4ca1ed65584bfc0fb98ce132807950e8230c25bf0eb75b22",
+      "docs/adapters/stack.md": "f959164b95559b463639f3ed430bad9f3ce2d69e3354ce2ab67a84052244d473",
+      "docs/benchmarks/session-comparison-2026-11-18.json": "a9d61dcd6f23a81febe912cde7e64e3de184b68eca23438922e45012548d4862",
+      "docs/rules/agent-cycle.md": "fda7e232e106346148ee2cb743634a34ae203abc33824d46600b3cad2c921f91",
+      "docs/rules/backend-contract.md": "a9ca76b9b47e374f82f147082b183b026b8f407e61d5071c2fcebc59e62a5765",
+      "docs/rules/browser-qa.md": "1afffd16735f0582ae70867987aec377d22fe5f365ad6d09857e51a882d945e2",
+      "docs/rules/frontend-contract.md": "a0ededf1d237e0a92aa2602dd8fe84accf3661f93d32c1c4fb0c0710b8362c37",
+      "docs/rules/git-conventions.md": "a30aa1db6fb21f1eb1146c3b8f9ba90bfa32f5f437494ed6c650d25af37ef5a5",
+      "docs/rules/github.md": "7c79cc17d0b73eabb646c6b436ccbeeee2e1adcb3d9db8804577bd0a34dc0b3e",
+      "docs/rules/interview.md": "eb83bc245f6d7dcc3b4afb98d1cd5f6fecd78e31501a541c0bc65c74cdc19f0b",
+      "docs/rules/progress.md": "f76514170d19012d46aec6b1492732ceb59c33f521c94eb41907f2c1834d83fe",
+      "docs/rules/project-setup.md": "01dc6491ea1e88f230b7d97a8bb21183fa3bdc931c58bf628b05eaa264e404a5",
+      "docs/rules/review.md": "44a5dc45dd1fa048f4454043a50dd601538030cfd7d6d213fdf9410497f48968",
+      "docs/rules/verification.md": "f0f4b0a802122876f99d37c151fc8f663aaad33309d7e02d270af87fee7d6cbe",
+      "docs/rules/workflow.md": "4d7b1502b0f41d232e6bb8d1995f2c3cb81f72a6d87190de9194d31e8a27b094",
+      "docs/templates/browser.example.json": "dda668a05cd8d7e455ac1d12b1c2c8bf539e223ae62d4ce1128ebff12ec80c97",
+      "docs/templates/coderabbit.example.json": "06f0ad02be239b39460bcd19c5b1075e285de59801702ba9b0e054c2b47e1b70",
+      "docs/templates/feature-plan.md": "0fed4ed720924d40058b46fdbea40ae329d4b409520056fa38b0a45d89871507",
+      "docs/templates/issue-bug.md": "7a709276809918785f897529499268fb3561baa6e5ec87c8705f8546cea4bc83",
+      "docs/templates/issue-feature.md": "06337e81f77f22ada93b59df01a049c6dd74dde683f22637e134222d57067cf2",
+      "docs/templates/project-profile.md": "55c2e9c42c619902fea3c6e7d9499f9e3fece01b24e07b8bfde75f21b2911e42",
+      "docs/templates/pull-request.md": "baa75366726eae809b0e66e853b72456f6fe9ff57cf416ddaeca70cf9860cd21",
+      "docs/templates/review.example.json": "41bd49984c6e42ceb68884658f0421d90da76ae6de3c364f07ce67fdf851f653",
+      "config/browser.example.json": "5de07ab7f3c25e1d297cc10dd8a8332fcd110b51113e74b989d8b5b82ed70527",
+      "config/coderabbit.json": "63025ebcd3fba7200c32e7a6cd6b74fd735655c0a1295fbb8eab5627052ee1ce",
+      "config/project.example.json": "b0116f2a83dea9857b8efd706afacd5485c5253320402c0f4b33963793c948e8",
+      "config/upstream-source.json": "4a4fbb966e010d52d967d7eca0066d9d54e4119eef4f1dd303d6c113e36386f6",
+      "scripts/agent-output.mjs": "4cc7b5fcad5e5da9c93372b3e37890129c6cb11b430e9ea3414ad06818cf515d",
+      "scripts/browser-runner.mjs": "bbcc58388fb9e5130c9d6558780296d32d022837e83c1c395f5d94b40f8c8c65",
+      "scripts/browser-scenario.mjs": "d8f98a25eb7961320a872d3e116d4e1416a18a956b81298948e12bc17244fb73",
+      "scripts/check-repository.mjs": "1207ca165015ce47d76256a134f1f89983dabdaffbb8fbad753042731cbea2f8",
+      "scripts/coderabbit-config.mjs": "814391c49e277758a1f6f4ccf9b2a8d3f35f576d643a5005a0c0d64c2ecdf489",
+      "scripts/context.mjs": "1fc5c311a32e79b2a0486b6473f67b28398f9778de576589f99519e90b66d205",
+      "scripts/evaluate.mjs": "7ff48f25a80dd50840c76b0637a33de5ecc858a630ee3979ef79d51238eae964",
+      "scripts/git-policy.mjs": "5c24f0baf71ebca38e715d1ad1775120ad764f805a8abd9fc153e69888a5336b",
+      "scripts/github-lib.mjs": "68cfca53ab894b14e2e6f9b1f079a1c02dd3011a3b0fd5a2fd1a49f6fc99be16",
+      "scripts/github.mjs": "e4eb6a29d0f03456fb27abe6660f357ed8f82b6aa35b11e59ffaab07e7076cde",
+      "scripts/harness.mjs": "52c093878de8a836e38f576512f34fb77de85714a4b428020382f1d07836d008",
+      "scripts/install.mjs": "a990c96059494e02f7db30a7645a479b2f7217ff1e10c1a83eb4d741efb8592f",
+      "scripts/interview-evaluation.mjs": "9620acbf63bb61a70c991d9af25246e43987cd11947979d07145e04ad7ba4e1d",
+      "scripts/lib.mjs": "8d5a3bd7b240c7e102687a10c2081922ac08a8071cad8f4c33c3d364fa16bca5",
+      "scripts/qa-report.mjs": "5e74997d41191a4f6c9df7890d7da7e42c8fa2e28d5fa59349036f6378a46d20",
+      "scripts/session-metrics.mjs": "5de8eaf15fcfc5c92e0c91ce208ae8d7d1ea9f5c3793b5157ed83f702e4fdadf",
+      "scripts/setup-github.mjs": "8118ff6db894dc4e99e682c3d9d2e5f32f0386344e3662e283d2aa5d23b20d1b",
+      "tests/browser.integration.mjs": "887b1ba5007223dbf67cb5fd2cca6ce8e6e17cc4cf9b7ed521a383647e60ee5d",
+      "tests/browser.test.mjs": "26b7aa3526b3470c3faa8444a5da2adbf12672da0239fc7be9e783218e3e904d",
+      "tests/evaluation.test.mjs": "3229979d56862f65bd4faf1a35bc3994e498d9af07e5f9f05136590fb9fb086b",
+      "tests/git-policy.test.mjs": "9c7aa79a2a01b6a9c035c54961004be348e9a391726ea8fb303c13ce7ad2abad",
+      "tests/github.test.mjs": "90c0a630f03a53e2d9cb7d044dd0fa67bc923f7419882ea065d5901bc2940663",
+      "tests/harness.test.mjs": "3aecaf0d6d9f87914bd53cf1d32459418d85cb028a43ab7da3b3dda265ba9a26",
+      "tests/session-metrics.test.mjs": "4e2b496461d9c9f630e5068197ea5af7ef33c5d5afef456eb83a090428a71756",
+      "examples/evaluation/fixture.mjs": "26d6308f12f013f3c5ab6a7afa1eeea233a23e32faeefc9b7a660934c37bf471",
+      "examples/evaluation/grade.mjs": "5bdcf72210b13ab46a33c2f4c734113d15c15588d452e3f454dc1579f38b0529",
+      "examples/order-search/api/orders.test.mjs": "4ed10746a317b6e216a1d18cf93fdf94481ddded36f707a297f17fbd65a30b51",
+      "examples/order-search/api/server.mjs": "5a99686e7fa4d681797c114be0810ba15c9917aad90fb48c6c436b2eb6a5e135",
+      "examples/order-search/db/migration.test.mjs": "30da135b6617458555f0d01231e1d5e1c3dd5c4ab8c5893339b5787efbe5f3a8",
+      "examples/order-search/db/migrations/001-search.sql": "aaa16e924651d8499f0c8d31d49b0fa87abd43167780c3a87148daf6492cb41e",
+      "examples/order-search/db/schema.sql": "f6ddbf12b0736e107321e5f1827d5e529413301b2e3a6e739dd1f4c988daa385",
+      "examples/order-search/project.example.json": "b89598f5ae735bb71bf5a685533c38a50974242ea491201eec7492b2955c9acb",
+      "examples/order-search/qa/browser.json": "2463aeff001dd434f5869eb6d1166bdee10a9305d93b76ce75a5b5772a3f5fff",
+      "examples/order-search/web/index.html": "35aa6bd693c6ecd636120d9aa5bdbb5f889cb8ea2e8cb5b9ad502dcaaafbc61e",
+      "examples/order-search-plan.md": "5e788200178256d0adc216e24c55890dd40b93f6ca738dc29ed7edccd453e634",
+      "examples/order-search.md": "ab745efabba621c88ff7abcb26a902037327c0190a732a1c071342def91eb45f",
+      ".github/ISSUE_TEMPLATE/bug.md": "7a709276809918785f897529499268fb3561baa6e5ec87c8705f8546cea4bc83",
+      ".github/ISSUE_TEMPLATE/feature.md": "06337e81f77f22ada93b59df01a049c6dd74dde683f22637e134222d57067cf2",
+      ".github/PULL_REQUEST_TEMPLATE.md": "baa75366726eae809b0e66e853b72456f6fe9ff57cf416ddaeca70cf9860cd21",
+      ".github/workflows/verify.yml": "904f8e98e7c9d5e92f457bc89553db3190e7d96a329b27b2dff6c958ee2cb0af",
+      ".coderabbit.yaml": "98dfc6e94428aeead7cafd608b80f87e0efbfe78efef933d5606c360b040efc2",
+      "package.json": "943562c7b5dbc2914fcff0c8bd14702bf7af2d5f59394f536ab346a543023b5e",
+      "LICENSE": "14f4a5afd34d851bfa84d5a58b7d7f85794303880e7ceb6d8a0bb596b7e1bb75",
+      "package-lock.json": "7d60baddbeb5d6216353a82773eb1eaf59da89445c0d0b20d54c0ac84df9030c"
+    }
+  }
+}
