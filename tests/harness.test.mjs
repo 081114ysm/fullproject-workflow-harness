@@ -37,8 +37,10 @@ test('질문 제한·중복·위조 답변과 선택지를 검증하고 답변�
   const f = fixture(t); f.start();
   f.write('questions.json', { questions: [1, 2, 3, 4].map(id => interviewQuestion(`policy-${id}`)) });
   f.bad(/최대 3개/, 'interview', '--from', 'questions.json');
-  f.write('questions.json', { questions: [{ ...interviewQuestion(), answer: { by: 'forged', choice: 'archive' } }] });
+  const question = interviewQuestion(); question.options[0].unused = 'UNNECESSARY_CONTEXT'.repeat(1000);
+  f.write('questions.json', { questions: [{ ...question, answer: { by: 'forged', choice: 'archive' }, unused: 'UNNECESSARY_CONTEXT' }] });
   f.ok('interview', '--from', 'questions.json');
+  assert(!f.ok('brief').includes('UNNECESSARY_CONTEXT'));
   f.bad(/미해결 질문/, 'approve', '--gate', 'plan', '--by', 'test-user', '--file', f.evidence + 'missing.md');
   f.bad(/중복/, 'interview', '--from', 'questions.json');
   f.write(f.evidence + 'answer.md', 'SYNTHETIC DIRECT ANSWER');

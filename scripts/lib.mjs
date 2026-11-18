@@ -259,7 +259,8 @@ export function interviewSummary(root, state) {
   const pending = data.questions.filter(question => !answerCurrent(root, question.answer));
   return { file: state.interview, total: data.questions.length, answered: data.questions.length - pending.length,
     pendingCount: pending.length, omitted: Math.max(0, pending.length - 3),
-    pending: pending.slice(0, 3).map(({ answer, ...question }) => ({ ...question, ...(answer ? { stale: true } : {}) })) };
+    pending: pending.slice(0, 3).map(question => ({ id: question.id, prompt: question.prompt, recommended: question.recommended,
+      options: question.options.map(({ id, label, tradeoff }) => ({ id, label, tradeoff })), ...(question.answer ? { stale: true } : {}) })) };
 }
 
 export function assertInterview(root, state) {

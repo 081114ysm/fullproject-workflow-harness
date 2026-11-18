@@ -126,7 +126,8 @@ function updateInterview(root, state, command, options) {
     const incoming = readJson(inside(root, options.from));
     validateQuestions(incoming.questions);
     ensure(incoming.questions.length > 0, '새 미결정 질문 필요. 이미 아는 내용은 질문하지 않을 것');
-    data.questions.push(...incoming.questions.map(({ id, prompt, options: choices, recommended }) => ({ id, prompt, options: choices, recommended })));
+    data.questions.push(...incoming.questions.map(({ id, prompt, options: choices, recommended }) => ({ id, prompt,
+      options: choices.map(({ id, label, tradeoff }) => ({ id, label, tradeoff })), recommended })));
     validateQuestions(data.questions, 30);
   } else {
     const question = data.questions.find(question => question.id === options.id);
