@@ -13,6 +13,7 @@ node scripts/session-metrics.mjs /tmp/harness-comparison/copy-1-baseline.jsonl
 
 - baseline은 지정한 Git 커밋, candidate는 실행을 시작할 때의 작업 폴더 스냅샷이다. 각 세션에 설치한 번들 매니페스트 해시를 결과에 남긴다.
 - 비교 대상의 앱 코드, 과제와 검증 조건은 동일하다. 과제별 fixtureHash와 promptHash를 함께 저장한다.
+- 합성 앱의 AGENTS.md로 탐색 범위를 해당 저장소에 고정한다. 부모의 하네스 배포 원본이나 다른 과제를 앱 지시로 읽지 않도록 양쪽에 같은 파일을 제공하고 보호 파일에 포함한다.
 - 모델·추론 수준·권한 설정을 양쪽에 동일하게 고정한다. 사용자 CLI config와 규칙 파일은 읽지 않으며, 런타임이 자동 제공한 도구 메타데이터 등도 실제 사용량에 포함된다.
 - 첫 반복은 baseline부터, 다음 반복은 candidate부터 실행한다. 캐시 적중, 서버 대기와 모델의 비결정성은 결과에 영향을 줄 수 있다.
 

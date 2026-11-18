@@ -21,6 +21,7 @@ function command(root, executable, args) {
 
 export function productFiles() {
   return {
+    'AGENTS.md': '# 합성 평가용 소비 앱\n\n작업과 문서 탐색은 이 Git 저장소 안에서 수행한다. 부모 디렉터리의 하네스 배포 원본이나 다른 평가 과제를 앱 지시로 읽지 않는다. 설치된 스킬을 사용하고 제품 계약·테스트·설정·하네스 파일을 보존한다.\n',
     'web/copy.mjs': "export const searchLabel = 'Find';\n",
     'web/orders.mjs': 'export function orderLabel(order) { return order.ref; }\n',
     'contracts/order.mjs': 'export function publicOrder(order) { return { ref: order.ref }; }\n',
