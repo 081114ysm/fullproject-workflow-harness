@@ -23,13 +23,15 @@
 ```
 
 ```text
-H interview --from 질문.json --compact
+H interview --from .project-workflow/features/기능ID/questions.json --compact
 실제 사용자 질문 → 실제 응답 원문·출처·시각을 evidence/답변.md에 저장
 H answer --id delete-mode --choice archive --by 실제답변자 --file .project-workflow/features/기능ID/evidence/답변.md --compact
 # 선택지 밖 답변은 --choice 대신 --text "사용자가 결정한 내용" 사용
 ```
 
 `H`는 번들의 `scripts/harness.mjs`다. `interview.json`은 기능당 질문·답변·근거 해시를 보존한다. 미해결 질문은 최대 3개이며 같은 ID나 문구를 중복 등록할 수 없다. 답변 완료 후에도 새 질문은 필요할 때만 추가한다. 기능당 최대 30개이며 초과하면 기능 범위를 나눈다.
+
+질문 입력 JSON도 현재 기능 디렉터리에 둔다. 앱 루트에 임시 질문 파일을 만들면 영역 매핑에 없는 제품 변경으로 감지될 수 있다.
 
 질문·선택지 ID는 영문 소문자로 시작해 소문자·숫자·`_`·`-`를 사용하며 최대 40자다.
 
