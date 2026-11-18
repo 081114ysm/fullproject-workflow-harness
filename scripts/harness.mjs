@@ -139,7 +139,7 @@ function updateInterview(root, state, command, options) {
   }
   const pending = data.questions.filter(question => !question.answer || !fs.existsSync(inside(root, question.answer.file))
     || sha(fs.readFileSync(inside(root, question.answer.file))) !== question.answer.fileHash);
-  ensure(pending.length <= 3, '미해결 질문은 최대 3개. 기존 질문부터 해결할 것');
+  if (command === 'interview') ensure(pending.length <= 3, '미해결 질문은 최대 3개. 기존 질문부터 해결할 것');
   state.interview = `${featureDirectory(state)}/interview.json`;
   writeJson(inside(root, state.interview), data);
   saveState(root, state, command, command === 'answer' ? { id: options.id, by: options.by } : { added: data.questions.length });

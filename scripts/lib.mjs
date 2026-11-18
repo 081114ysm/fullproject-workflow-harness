@@ -234,7 +234,7 @@ export function readInterview(root, state) {
 
 export function validateQuestions(questions, limit = 3) {
   const text = (value, max) => nonempty(value) && value.length <= max;
-  const id = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(value);
+  const id = value => typeof value === 'string' && /^[a-z][a-z0-9_-]{0,39}$/.test(value);
   ensure(Array.isArray(questions) && questions.length <= limit, `질문은 최대 ${limit}개`);
   ensure(new Set(questions.map(question => question?.id)).size === questions.length, '질문 ID 중복');
   ensure(new Set(questions.map(question => question?.prompt?.trim())).size === questions.length, '질문 내용 중복');
@@ -257,9 +257,9 @@ export function interviewSummary(root, state) {
   if (!state.interview) return undefined;
   const data = readInterview(root, state);
   const pending = data.questions.filter(question => !answerCurrent(root, question.answer));
-  ensure(pending.length <= 3, '미해결 질문은 최대 3개. 기존 질문부터 해결할 것');
   return { file: state.interview, total: data.questions.length, answered: data.questions.length - pending.length,
-    pending: pending.map(({ answer, ...question }) => ({ ...question, ...(answer ? { stale: true } : {}) })) };
+    pendingCount: pending.length, omitted: Math.max(0, pending.length - 3),
+    pending: pending.slice(0, 3).map(({ answer, ...question }) => ({ ...question, ...(answer ? { stale: true } : {}) })) };
 }
 
 export function assertInterview(root, state) {

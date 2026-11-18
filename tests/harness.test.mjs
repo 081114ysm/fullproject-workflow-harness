@@ -18,19 +18,19 @@ const interviewQuestion = (id = 'delete-mode') => ({ id, prompt: `미결정 정�
 
 test('미해결 인터뷰는 승인 비활성화 상태에서도 구현을 막으며 답변은 요약에서 재사용된다', t => {
   const f = fixture(t, { approval: { plan: false, pr: false } }); f.start();
-  f.write('questions.json', { questions: [interviewQuestion()] });
+  f.write('questions.json', { questions: [interviewQuestion('delete_mode')] });
   f.ok('interview', '--from', 'questions.json');
   f.bad(/미해결 질문/, 'advance', '--to', 'implement');
   assert.equal(JSON.parse(f.ok('brief')).interview.pending.length, 1);
   f.write(f.evidence + 'answer.md', 'SYNTHETIC TEST ANSWER: archive');
-  f.ok('answer', '--id', 'delete-mode', '--choice', 'archive', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  f.ok('answer', '--id', 'delete_mode', '--choice', 'archive', '--by', 'test-user', '--file', f.evidence + 'answer.md');
   const summary = JSON.parse(f.ok('brief')).interview;
   assert.equal(summary.answered, 1); assert.deepEqual(summary.pending, []);
   f.ok('advance', '--to', 'implement'); f.ok('run', 'all');
   f.write(f.evidence + 'answer.md', 'SYNTHETIC TEST ANSWER CHANGED');
   assert.equal(JSON.parse(f.ok('status', '--compact')).checks.test, 'stale');
   f.bad(/미해결 질문/, 'run', 'all');
-  f.bad(/plan 단계/, 'answer', '--id', 'delete-mode', '--choice', 'remove', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  f.bad(/plan 단계/, 'answer', '--id', 'delete_mode', '--choice', 'remove', '--by', 'test-user', '--file', f.evidence + 'answer.md');
 });
 
 test('질문 제한·중복·위조 답변과 선택지를 검증하고 답변을 승인으로 취급하지 않는다', t => {
@@ -67,6 +67,22 @@ test('기본 브랜치가 통합 브랜치와 다르더라도 기능 착수를 �
   const f = fixture(t, { integrationBranch: 'dev', defaultBranch: 'main', branchPrefix: 'ma' });
   f.git('branch', 'dev', 'main'); f.git('switch', 'main');
   f.bad(/보호 브랜치/, 'start', '--id', '42-search');
+});
+
+test('공유 답변 근거가 만료돼 3개를 넘겨도 제한된 요약에서 하나씩 복구할 수 있다', t => {
+  const f = fixture(t); f.start();
+  f.write(f.evidence + 'answer.md', 'SYNTHETIC COMMON ANSWERS');
+  for (const ids of [['one', 'two', 'three'], ['four', 'five', 'six']]) {
+    f.write('questions.json', { questions: ids.map(id => interviewQuestion(id)) });
+    f.ok('interview', '--from', 'questions.json');
+    for (const id of ids) f.ok('answer', '--id', id, '--choice', 'archive', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  }
+  f.write(f.evidence + 'answer.md', 'SYNTHETIC COMMON ANSWERS UPDATED');
+  const summary = JSON.parse(f.ok('brief')).interview;
+  assert.equal(summary.pendingCount, 6); assert.equal(summary.pending.length, 3); assert.equal(summary.omitted, 3);
+  f.ok('answer', '--id', 'one', '--choice', 'archive', '--by', 'test-user', '--file', f.evidence + 'answer.md');
+  assert.equal(JSON.parse(f.ok('brief')).interview.pendingCount, 5);
+  f.bad(/미해결 질문/, 'advance', '--to', 'implement');
 });
 
 function fixture(t, override = {}) {
