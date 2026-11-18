@@ -42,7 +42,7 @@ node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs configure -
 | 착수 | 기능 브랜치에서 `start --id 42-order-search --areas web,api,db` |
 | 승인·구현 | `approve --gate plan --by 승인자 --file 근거.md` 후 `advance --to implement` |
 | 검사·리뷰 | `run all --compact` 실행 후 현재 diff를 검토하고 `record --kind review --file 보고서.json` |
-| QA | 필요한 경우 `browser-run --from qa/browser.json`. `qa-report`와 `status --compact`에서 실행 결과와 차단 사유 확인 |
+| QA | 필요한 경우 `browser-run --from qa/browser.json`. `qa-report`와 `brief`에서 실행 결과와 차단 사유 확인 |
 | 전달 | `advance --to ready` 후 실제 PR 생성 권한을 기록하고 GitHub helper로 PR 생성. 로컬 모드는 `advance --to delivered` |
 | 완료 | `github.mjs finalize`로 실제 머지와 현재 PR 커밋의 필수 CI·리뷰 확인 |
 
@@ -51,6 +51,18 @@ node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs configure -
 결과는 `.project-workflow/features/{id}/`에 저장한다. `QA.md`는 승인, 필수 검사, 브라우저 증거, 남은 차단 조건을 보여준다. 소스·기획·설정·증거를 바꾸면 기존 결과는 재검증이 필요하다. Mock 브라우저 결과와 실제 API 연동을 별도로 기록한다.
 
 [에이전트 흐름](docs/rules/agent-cycle.md) · [백엔드 계약](docs/rules/backend-contract.md) · [실행 가능한 주문 검색 예제](examples/order-search.md)
+
+## 에이전트 출력 줄이기
+
+착수·재개·단계 전환 때 `brief`로 현재 단계, 미완료 검사, 차단 사유와 다음에 읽을 문서 경로를 확인한다. 검사와 증거의 최신성은 현재 파일과 다시 대조한다. 상세 결과는 기능의 원본 기록에 보존한다.
+
+```sh
+node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs brief
+node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs run all --compact
+node .agents/skills/fullproject-workflow-harness/scripts/harness.mjs log --check api-integration --lines 30
+```
+
+`brief`는 미완료 검사 최대 12개, 차단 사유 최대 5개를 출력하며 생략 여부를 표시한다. 전체 목록은 `status --compact`로 확인한다. `log`는 끝부분을 최대 80줄·6,000자로 제한하고 잘린 여부와 원문 경로를 반환한다. `--compact` JSON은 한 줄로 출력한다. 실제 토큰 절감량은 사용하는 모델과 읽는 코드·문서의 양에 따라 달라진다.
 
 ## 검증
 

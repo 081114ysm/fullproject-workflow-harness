@@ -19,11 +19,11 @@ GitHub 모드에서는 에이전트가 단계가 바뀔 때 `github.mjs issue-sy
 ## 재개
 
 ```sh
-node scripts/harness.mjs status --compact
+node scripts/harness.mjs brief
 git status --short
 ```
 
-요약에 나온 기획서와 현재 단계에 필요한 증거만 연다. ready여도 검사나 증거가 `stale`, `failed`, `missing`이면 필요한 검증을 다시 확인한다. 전체 이력이나 증거 파일 해시가 필요할 때는 `status`를 사용한다. 코드가 바뀌면 기존 지문과 일치하지 않으며 기획서·설정 변경은 승인도 무효로 한다.
+`brief.read.project`는 앱 루트, `brief.read.bundle`은 스킬 설치 폴더 기준이다. 같은 세션에서 이미 확인한 문서는 내용이나 판단이 달라질 때 다시 연다. ready여도 검사나 증거가 `stale`, `failed`, `missing`이면 필요한 검증을 다시 확인한다. 미완료 검사는 최대 12개, 차단 사유는 최대 5개와 생략 여부가 나온다. 전체 요약 목록은 `status --compact`, 이력과 증거 해시 원문은 `status`로 확인한다. 코드가 바뀌면 기존 지문과 일치하지 않으며 기획서·설정 변경은 승인도 무효로 한다.
 
 새 체크아웃에서는 원래 기능 브랜치에서 `harness.mjs restore --id 기능ID`로 보관 상태를 다시 활성화한다. 보관 상태가 ready이고 PR이 이미 있으면 `github.mjs pr-recover --url 실제PR주소`로 원격 head와 base를 대조해 연결한다. 예전 `.project-workflow/state.json`은 작업 브랜치에서 읽을 수 있으며, 이미 추적 중인 파일은 이관 과정에서 보존한다.
 

@@ -11,6 +11,7 @@ import {
   evidenceValid, validateReport, assertReady, assertCleanSource, withLock, activeState, terminal, restoreState, sourceFiles, BROWSER_CHECKS, requiredGithubChecks, requirementsFor,
 } from './lib.mjs';
 import { parseScenario, browserExecutionTimeout } from './browser-scenario.mjs';
+import { featureBrief, readCheckLog } from './agent-output.mjs';
 
 const bundle = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -318,15 +319,19 @@ function compactStatus(root) {
  * 조회 명령은 파일을 변경하지 않으며 상태 변경 명령은 프로젝트 lock 안에서 실행한다.
  * @returns {object|string} JSON으로 출력할 명령 결과 또는 이슈 본문 문자열
  */
-function main() {
-  const options = parse(process.argv.slice(2));
+function main(options) {
   const [command, argument] = options._;
   const root = fs.realpathSync(path.resolve(options.root || process.cwd()));
   if (!command || command === 'help') return {
     usage: 'node scripts/harness.mjs [--root 프로젝트] 명령 [옵션]',
-    commands: ['doctor', 'init', 'configure --from 설정.json', 'start --id 42-auth-login --areas web,api,db', 'restore --id 기능ID', 'status [--compact]', 'qa-report', 'browser-run --from 시나리오.json', 'approve --gate plan|pr --by 승인자 --file 증거경로', 'advance --to implement|review|qa|ready|pr|delivered [--url PR주소]', 'run 검사이름|all [--compact]', 'record --kind review|browser|coderabbit --file 증거.json', 'replan --reason 변경이유 [--areas web,api,db]', 'issue-body'],
+    commands: ['doctor', 'init', 'configure --from 설정.json', 'start --id 42-auth-login --areas web,api,db', 'restore --id 기능ID', 'brief', 'status [--compact]', 'log --check 검사이름 [--lines 30]', 'qa-report', 'browser-run --from 시나리오.json', 'approve --gate plan|pr --by 승인자 --file 증거경로', 'advance --to implement|review|qa|ready|pr|delivered [--url PR주소]', 'run 검사이름|all [--compact]', 'record --kind review|browser|coderabbit --file 증거.json', 'replan --reason 변경이유 [--areas web,api,db]', 'issue-body'],
   };
   if (command === 'doctor') return doctor(root);
+  if (command === 'brief') {
+    const status = compactStatus(root);
+    return featureBrief(status, status.configured ? loadConfig(root) : null);
+  }
+  if (command === 'log') return readCheckLog(root, loadState(root), options);
   if (command === 'status') {
     if (options.compact) return compactStatus(root);
     const config = loadConfig(root); const state = loadState(root);
@@ -392,8 +397,9 @@ function main() {
 }
 
 try {
-  const result = main();
-  console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2));
+  const options = parse(process.argv.slice(2));
+  const result = main(options);
+  console.log(typeof result === 'string' ? result : JSON.stringify(result, null, options.compact || options._[0] === 'brief' ? undefined : 2));
 } catch (error) {
   console.error(`하네스 오류: ${error.message}`);
   process.exitCode = 1;
