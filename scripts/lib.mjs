@@ -239,7 +239,7 @@ export function validateQuestions(questions, limit = 3) {
   ensure(new Set(questions.map(question => question?.id)).size === questions.length, '질문 ID 중복');
   ensure(new Set(questions.map(question => question?.prompt?.trim())).size === questions.length, '질문 내용 중복');
   for (const question of questions) {
-    ensure(id(question?.id) && text(question.prompt, 240), '질문 ID 또는 길이 확인');
+    ensure(id(question?.id) && text(question.prompt, 240), '질문 ID: [a-z][a-z0-9_-]{0,39}, prompt: 1~240자 필요');
     ensure(Array.isArray(question.options) && question.options.length >= 2 && question.options.length <= 3, '질문별 선택지는 2~3개');
     ensure(new Set(question.options.map(option => option?.id)).size === question.options.length
       && question.options.every(option => id(option?.id) && text(option.label, 80) && text(option.tradeoff, 160)), '선택지 ID·설명·장단점 확인');

@@ -47,6 +47,18 @@
 
 ## 검증과 전달
 
+아래 `H`는 설치된 번들의 `scripts/harness.mjs`다. 이미 기획과 구현을 마친 뒤, 판단이 필요 없는 확정 명령은 한 도구 호출에서 실패 시 중단하도록 묶는다.
+
+```text
+H run all --compact && H advance --to review
+실제 diff 검토 → review.json 작성
+H record --kind review --file 실제리뷰경로 && H advance --to qa
+해당 영역 QA → H advance --to ready
+GitHub 비활성 로컬 작업만 H advance --to delivered
+```
+
+웹·API·DB 필수 QA를 생략하는 단축 명령이 아니다. 실패나 새 판단이 필요하면 중단해 원인을 확인한다.
+
 구현 → 리뷰 → QA 순서로 진행한다. QA에서 발견한 같은 범위의 버그는 같은 브랜치에서 고친다. 수정 후 코드가 바뀌었으면 리뷰와 검사·브라우저 증거를 다시 남긴다. 검사만 초록색이라고 화면이 검증된 것은 아니다.
 
 PR 생성 전 로컬 검사·리뷰·QA 증거를 갖춘다. 웹 영역이 포함되면 `browser-run`으로 사용자 시나리오를 실행한다. API·DB 영역은 설정된 검사에서 실제 HTTP 계약과 데이터 변경을 확인한다. PR에서만 실행되는 CI는 생성 전에는 pending으로 적고 생성 뒤 현재 head에서 확인한다.

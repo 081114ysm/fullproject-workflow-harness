@@ -29,6 +29,15 @@
 
 기능 `evidence/review.json`에 실제 method/reviewer/scope/findings를 작성한다. 결함이 없으면 빈 findings와 확인한 범위를 남긴다. 생성된 예시는 high/open으로 시작하므로 리뷰 전에는 통과하지 않는다.
 
+| 필드 | 기록할 내용 |
+|---|---|
+| method | `self` 또는 `independent`. 설정이 independent면 self로 대체할 수 없음 |
+| reviewer | 실제 작성자·도구 이름인 비어 있지 않은 문자열 |
+| scope | 실제 검토한 diff·경로·계약 |
+| findings | 실제 지적 배열. 지적이 없을 때만 `[]` |
+
+각 지적은 `severity`, `status`, `detail`을 포함한다. status는 `open`, `fixed`, `accepted`다. 미해결 open은 통과하지 않으며 critical/high는 fixed만 허용한다. accepted는 사유 `reason`이 필요하다. 보고서 형식을 확인하려고 내부 구현·테스트를 다시 읽을 필요는 없다.
+
 ```sh
 node scripts/harness.mjs record --kind review --file .project-workflow/features/42-auth-login/evidence/review.json
 ```
