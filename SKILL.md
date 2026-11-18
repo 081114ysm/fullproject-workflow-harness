@@ -4,23 +4,23 @@ description: 웹·API·DB 기능과 버그 수정을 기획 승인부터 구현�
 license: MIT
 ---
 
-# 프로젝트 기능 개발
+# 기능 하나 개발하기
 
-대상 프로젝트 지시를 확인하고, 앱 루트에서 번들의 `scripts/harness.mjs status --compact`로 현재 단계와 기획·QA 경로를 읽는다. 처음 설정하거나 스택이 바뀔 때만 `doctor`를 실행한다.
+1. 대상 프로젝트 지시를 읽고 앱 루트에서 번들의 `scripts/harness.mjs brief`로 착수·재개 상태를 확인한다. 성공한 단계 전환 명령으로 새 단계가 확인됐으면 같은 상태 조회를 반복하지 않는다. 오류·범위 변경을 진단할 때 다시 조회한다. 첫 설정과 스택 변경 때 `doctor`를 사용한다.
+2. `read.project`는 앱 루트, `read.bundle`은 스킬 폴더 기준이다. `context`의 선택 이유와 SHA-256을 보고 이번 단계의 문서만 읽는다. 같은 세션에서 이미 읽은 동일 해시 문서는 새 판단에 필요할 때 다시 연다. 새 세션에서는 필요한 원문을 다시 확인한다.
+3. 요청의 경로·심볼과 직접 호출부·테스트부터 탐색한다. `start --areas`로 영향 영역을 지정하고 실제 기획을 승인받는다. 범위나 계약이 바뀌면 `replan --areas`로 돌아간다. 기존의 구체적인 승인 근거는 재사용한다.
+4. `run all --compact`로 필수 검사를 실행한다. 실패하면 `log --check 이름 --lines 30`과 원문 경로의 오류 검색으로 원인을 찾는다. 요약의 생략 항목은 `status --compact`에서 확인한다.
+5. 현재 코드의 리뷰·검사·해당 영역 QA를 기록하고 사용자에게 최신 `QA.md`를 전달한다. PR·머지·배포는 실제 지시 범위에서 수행한다.
 
-요청에 나온 화면·경로·심볼부터 `rg`로 찾고 일치한 코드 주변만 연다. 구현 파일, 직접 영향받는 호출부와 관련 테스트부터 본다. 확인할 계약이나 의존성이 생길 때만 범위를 넓힌다. 변경은 승인 범위에 필요한 파일로 제한하고, 제출 전에 변경 파일 목록으로 무관한 변경이 섞였는지 확인한다.
+독립적인 파일 조회는 한 호출에 묶는다. 결과에 따른 새 판단이 필요 없는 확정된 명령 순서는 실패 시 중단하도록 연결할 수 있다. 예를 들어 검사 성공 뒤 리뷰 단계로 이동하는 두 명령을 묶되, 실패한 검사는 먼저 진단한다.
 
-아래에서 **현재 단계에 필요한 문서만** 연다. 이미 읽은 문서는 새 판단에 필요한 내용이 있을 때만 다시 확인한다.
-
-| 상황 | 읽을 문서 |
+| 필요한 판단 | 참고 문서 |
 |---|---|
-| 첫 설정·스택 변경 | [프로젝트 설정](docs/rules/project-setup.md) |
-| 기능 시작·복구 | [자동 사이클](docs/rules/agent-cycle.md) 또는 [진행 복구](docs/rules/progress.md) |
-| 화면 계약 변경 | [프론트엔드 계약](docs/rules/frontend-contract.md) |
-| API·권한·DB 변경 | [백엔드 계약](docs/rules/backend-contract.md) |
-| diff 검토·QA | [리뷰](docs/rules/review.md), [검증](docs/rules/verification.md). 자동 브라우저 실행 시 [어댑터](docs/adapters/browser-automation.md) |
-| GitHub 전달 | [GitHub 운영](docs/rules/github.md). 봇 리뷰 시 [CodeRabbit](docs/adapters/coderabbit.md) |
+| 초기 설정과 작업 선호 | [설정](docs/rules/project-setup.md) |
+| 단계·승인 또는 상태 복구 | [흐름](docs/rules/workflow.md), [복구](docs/rules/progress.md). 원격 자동 진행은 [에이전트 사이클](docs/rules/agent-cycle.md) |
+| 웹 또는 API·DB 계약 | [웹](docs/rules/frontend-contract.md), [백엔드](docs/rules/backend-contract.md) 중 해당 영역 |
+| 리뷰와 QA | [리뷰](docs/rules/review.md), [공통 검증](docs/rules/verification.md). 화면은 [브라우저 QA](docs/rules/browser-qa.md)와 [실행 어댑터](docs/adapters/browser-automation.md) |
+| GitHub 전달 | [GitHub](docs/rules/github.md). 필수 봇 리뷰가 있으면 [CodeRabbit](docs/adapters/coderabbit.md) |
+| 기획·리뷰 작성 예시 | [주문 검색 예시](examples/order-search-plan.md). 예시를 실행·승인 증거로 복사하지 않는다. |
 
-`scope`가 설정된 프로젝트에서는 `start --areas`에 예상 영향 영역을 지정한다. 변경 경로에 기획 밖 영역이 감지되면 계약과 범위를 검토하고 `replan --areas`로 재승인받는다. 필수 검사는 `run all --compact`로 실행한다. 실패하면 표시된 로그에서 관련 오류부터 찾는다. 상세 상태·로그·보고서는 현재 판단에 필요할 때만 연다.
-
-하나의 기능을 기획 승인 범위 안에서 구현한다. 계약 변경 시 재승인받고, 코드·기획·설정 변경 뒤에는 만료된 증거를 재사용하지 않는다. 검증하지 않은 항목은 미검증으로 남긴다. PR·머지 등 원격 작업은 사용자 지시 범위를 따른다.
+최신성·승인·원격 성공은 CLI와 실제 결과로 확인한다. 해시는 내용 변경을 감지하며 보고서의 진실성을 인증하지 않는다.

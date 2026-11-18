@@ -1,6 +1,6 @@
 {
   "name": "fullproject-workflow-harness",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "기능 단위 웹·API·DB 개발과 증거 기반 검증 하네스",
@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run check && npm test",
     "test:browser": "node --test tests/browser.integration.mjs",
-    "harness": "node scripts/harness.mjs"
+    "harness": "node scripts/harness.mjs",
+    "evaluate": "node scripts/evaluate.mjs"
   },
   "license": "MIT",
   "devDependencies": {

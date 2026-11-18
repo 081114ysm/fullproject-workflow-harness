@@ -61,6 +61,8 @@ export function git(root, args, optional = false) {
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const checkName = /^[a-z][a-z0-9-]*$/;
+export const referencePath = value => nonempty(value) && !/[\\:*?\[\]\x00-\x1f]/.test(value)
+  && value.split('/').every(segment => segment && segment !== '.' && segment !== '..');
 
 function validateScope(scope, checks) {
   ensure(isObject(scope) && isObject(scope.areas) && Object.keys(scope.areas).length, 'scope.areas에 영역 하나 이상 필요');
@@ -74,6 +76,8 @@ function validateScope(scope, checks) {
       && relative.replace(/\/$/, '').split('/').every(segment => segment && segment !== '.' && segment !== '..')),
     `${name}.paths: 저장소 상대 파일 또는 /로 끝나는 디렉터리 접두사 필요`);
     validateNames(area.checks, `${name}.checks`);
+    if (area.references !== undefined) ensure(Array.isArray(area.references) && new Set(area.references).size === area.references.length
+      && area.references.every(referencePath), `${name}.references: 중복 없는 저장소 상대 파일 경로 필요`);
     ensure(area.browser === undefined || typeof area.browser === 'boolean', `${name}.browser: boolean 필요`);
     ensure(area.checks.length || area.browser || scope.commonChecks.length, `${name}: 필수 검사 또는 브라우저 QA 필요`);
   }
@@ -118,12 +122,25 @@ export function validateConfig(config) {
     ensure(Number.isInteger(check.timeoutMs) && check.timeoutMs >= 100 && check.timeoutMs <= 1800000, `${name}: timeoutMs 범위 100~1800000`);
   }
   const browserConfigured = !config.scope || Object.values(config.scope.areas).some(area => area.browser);
+  if (config.context?.profile !== undefined) ensure(referencePath(config.context.profile), 'context.profile: 저장소 상대 파일 경로 필요');
   if (browserConfigured) ensure(Array.isArray(config.context?.viewports) && config.context.viewports.length > 0 && config.context.viewports.every(v => Number.isInteger(v) && v >= 240), 'context.viewports: 240 이상 정수 배열 필요');
   else ensure(!config.requireLiveApi && !config.qa?.automationRequired, '브라우저 필수 정책에는 browser: true 영역 필요');
   return config;
 }
 
 export function loadConfig(root) { return validateConfig(readJson(inside(root, CONFIG))); }
+
+/** 계약 문서와 작업 선호가 코드 지문에 포함되는 실제 파일인지 확인한다. */
+export function assertReferences(root, config, areas = Object.keys(config.scope?.areas || {})) {
+  const references = [...new Set([...(config.context?.profile ? [config.context.profile] : []),
+    ...areas.flatMap(name => config.scope?.areas[name]?.references || [])])];
+  if (!references.length) return;
+  const sources = new Set(sourceFiles(root));
+  for (const relative of references) {
+    const full = inside(root, relative);
+    ensure(fs.existsSync(full) && fs.lstatSync(full).isFile() && sources.has(relative), `${relative}: 코드 지문에 포함되는 계약·선호 파일 필요`);
+  }
+}
 
 /** GitHub CI의 필수 체크가 비어 있으면 기능 시작과 원격 PR 작업 전에 거부한다. */
 export function requiredGithubChecks(config) {
@@ -294,6 +311,7 @@ export function approvalValid(root, state, gate) {
 }
 
 export function assertPlan(root, state, config) {
+  assertReferences(root, config, state.plannedAreas);
   ensure(!config.approval.plan || approvalValid(root, state, 'plan'), '기획서/설정에 대한 유효한 승인 기록이 없음. 실제 사용자 지시를 기록해야 함');
 }
 

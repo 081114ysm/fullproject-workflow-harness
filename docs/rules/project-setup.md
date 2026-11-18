@@ -28,6 +28,7 @@ node scripts/harness.mjs configure --from project-harness.config.json
 | branchPrefix | 기본 codex/. 기존 팀 규칙이 있으면 따른다 |
 | checks | 실제 argv, 앱 기준 cwd, 제한 시간. shell 구문 대신 인자 배열 |
 | scope | `commonChecks`와 `areas`에서 공통 검사와 영향 영역을 선언 |
+| scope.areas.*.references | 해당 영역의 실제 계약 문서 경로. 기획과 변경에서 선택한 영역만 brief에 표시 |
 | reviewMode | self 또는 independent. 후자는 독립 검토 도구·사람을 실제로 사용할 때만 |
 | requireLiveApi | 브라우저가 필요한 작업에서 실제 API 관측을 필수로 삼을지 |
 | requireCi | CI 필수 여부. false여도 'CI 통과'라고 보고할 수는 없음 |
@@ -37,6 +38,10 @@ node scripts/harness.mjs configure --from project-harness.config.json
 | codeRabbit.required | 현재 PR head의 실제 CodeRabbit 리뷰를 완료 조건으로 삼을지 |
 | approval | 기존 지시를 포함해 승인 근거를 요구할 단계 |
 | context | framework, packageManager, designSource, apiSource, 지원 브라우저, viewports |
+
+작업 선호는 [선호 템플릿](../templates/project-profile.md)을 기준으로 기존 지시부터 확인한다. 확정한 파일을 `context.profile`로 연결하면 brief가 위치와 해시를 보여준다. 매 기능마다 인터뷰를 반복하지 않는다. 선호와 계약의 원문은 Git 지문에 포함되는 파일로 관리한다. 명령과 영역은 설정에서, 승인·검사 판정은 CLI에서 관리한다.
+
+영역에 `"references": ["docs/api-contract.md"]`를 지정하면 현재 기획과 실제 변경 영역에 해당하는 문서만 선택한다. 선택 이유와 SHA-256을 제공하므로 같은 세션에서 이미 확인한 동일 내용은 재독을 줄일 수 있다. 존재하지 않거나 Git에서 무시한 파일, 심볼릭 링크는 실행·검증 근거로 사용하지 않는다.
 
 `configure`는 schema와 경로를 확인할 뿐 명령의 안전성·유효성이나 API 접근을 증명하지 않는다. 검토한 저장소의 명령만 실행한다. 명령 결과가 설정과 다르면 해당 검사부터 고친다.
 

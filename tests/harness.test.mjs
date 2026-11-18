@@ -345,6 +345,84 @@ test('요약 상태는 단계와 증거의 유효성을 보여주고 큰 보고�
   assert.equal(stale.evidence.browser, 'stale');
 });
 
+test('brief는 실행 상태를 바꾸지 않고 다음 문서와 만료된 검증을 보여준다', t => {
+  const f = fixture(t);
+  assert.equal(JSON.parse(f.ok('brief')).active, false);
+  f.ready();
+  const detail = 'SYNTHETIC_BROWSER_DETAIL '.repeat(300);
+  f.browser({ checks: Object.fromEntries(BROWSER_CHECKS.map(name => [name, { status: 'pass', detail }])) });
+  const state = f.state();
+  const report = f.report();
+  const full = f.ok('status');
+  const raw = f.ok('brief');
+  const brief = JSON.parse(raw);
+  assert.equal(raw.trim().split('\n').length, 1);
+  assert.equal(brief.stage, 'ready');
+  assert.equal(brief.checks.passed, 1);
+  assert.deepEqual(brief.checks.pending, []);
+  assert.equal(brief.evidence.browser, 'passed');
+  assert(brief.read.project.includes('.project-workflow/features/42-search/QA.md'));
+  assert(brief.read.bundle.includes('docs/rules/github.md'));
+  assert(!raw.includes('SYNTHETIC_BROWSER_DETAIL'));
+  assert.deepEqual(f.state(), state);
+  assert.equal(f.report(), report);
+  assert(Buffer.byteLength(raw) < Buffer.byteLength(full) / 10);
+  console.log(JSON.stringify({ fixture: 'large-browser-report', fullStatusBytes: Buffer.byteLength(full), briefBytes: Buffer.byteLength(raw) }));
+
+  f.write('app.js', 'export const value = 2;\n');
+  const stale = JSON.parse(f.ok('brief'));
+  assert.deepEqual(stale.checks.pending, [{ name: 'test', status: 'stale' }]);
+  assert.equal(stale.evidence.browser, 'stale');
+  assert.equal(stale.next, '미완료 검사 실행');
+  f.bad(/검사 통과/, 'advance', '--to', 'pr', '--url', 'https://github.com/example/app/pull/9');
+});
+
+test('brief는 미설정과 브랜치 불일치를 표시하고 많은 미실행 검사를 생략했다고 알린다', t => {
+  const checks = Object.fromEntries(Array.from({ length: 20 }, (_, index) => ['check-' + index, {
+    argv: [process.execPath, '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 1000,
+  }]));
+  const f = fixture(t, { checks: { test: checks['check-0'], ...checks } });
+  fs.unlinkSync(path.join(f.root, 'project-harness.config.json'));
+  assert.equal(JSON.parse(f.ok('brief')).configured, false);
+  assert(!fs.existsSync(path.join(f.root, '.project-workflow')));
+  f.write('project-harness.config.json', f.config);
+  f.start();
+  const brief = JSON.parse(f.ok('brief'));
+  assert.equal(brief.checks.total, 21);
+  assert.equal(brief.checks.pending.length, 12);
+  assert.equal(brief.checks.omitted, 9);
+  f.git('switch', 'main');
+  assert.match(JSON.parse(f.ok('brief')).blockers.join('\n'), /작업 브랜치 불일치/);
+});
+
+test('log는 실패한 검사 로그를 제한해서 읽고 원문·실행 기록을 보존한다', t => {
+  const f = fixture(t, { checks: { test: {
+    argv: [process.execPath, '-e', 'for(let i=0;i<60;i++) console.error("line-"+i); process.exit(3)'], cwd: '.', timeoutMs: 1000,
+  } } });
+  f.implement();
+  const result = f.run('run', 'test', '--compact');
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout.trim().split('\n').length, 1);
+  const before = f.state();
+  const preview = JSON.parse(f.ok('log', '--check', 'test', '--lines', '2'));
+  assert.equal(preview.text, 'line-58\nline-59');
+  assert.equal(preview.truncated, true);
+  assert.deepEqual(f.state(), before);
+  const log = path.join(f.root, preview.log);
+  const oversized = '긴'.repeat(70000);
+  fs.writeFileSync(log, oversized);
+  const limited = JSON.parse(f.ok('log', '--check', 'test'));
+  assert(limited.text.length <= 6000);
+  assert.equal(limited.truncated, true);
+  assert.equal(fs.readFileSync(log, 'utf8'), oversized);
+  f.bad(/--lines/, 'log', '--check', 'test', '--lines', '81');
+  f.bad(/실행 기록/, 'log', '--check', 'missing');
+  fs.unlinkSync(log);
+  f.write('private.txt', 'must not appear in a log preview');
+  fs.symlinkSync(path.join(f.root, 'private.txt'), log);
+  f.bad(/일반 파일/, 'log', '--check', 'test');
+});
+
 test('증거 파일을 사후 수정하면 무효다', t => {
   const f = fixture(t); f.qa(); f.ok('run', 'all'); f.browser();
   f.write(f.evidence + 'synthetic-browser.txt', 'changed artifact');
@@ -740,4 +818,59 @@ test('스코프 설정은 누락된 검사 참조와 모호한 경로를 거부�
   assert.throws(() => validateConfig(config(['../api/'], ['api-test'])), /api.paths/);
   assert.throws(() => validateConfig(config(['api/**'], ['api-test'])), /api.paths/);
   assert.doesNotThrow(() => validateConfig(config(['api/'], ['api-test'])));
+});
+
+test('brief에서 긴 범위 오류를 줄여도 전체 오류와 ready 차단은 유지한다', t => {
+  const f = scopedFixture(t);
+  startScoped(f, 'api');
+  for (let index = 0; index < 35; index++) f.write(`unknown-${index}-new-source-file.js`, 'export const changed = true;');
+  const brief = JSON.parse(f.ok('brief'));
+  assert.equal(brief.blockersTruncated, true);
+  assert(brief.blockers.every(reason => reason.length <= 301));
+  assert.match(JSON.parse(f.ok('status', '--compact')).requirements.blockers.join('\n'), /unknown-9-new-source-file.js/);
+  f.bad(/매핑되지 않은 변경/, 'run', 'all', '--compact');
+});
+
+test('영역 문서와 프로젝트 선호는 이유·해시로 선택하고 변경 시 증거를 만료시킨다', t => {
+  const f = scopedFixture(t);
+  f.config.scope.areas.api.references = ['docs/api-contract.md'];
+  f.config.scope.areas.db.references = ['docs/db-contract.md'];
+  f.config.scope.areas.api.paths.push('docs/api-contract.md');
+  f.config.context.profile = 'docs/work-profile.md';
+  f.write('project-harness.config.json', f.config);
+  f.write('docs/api-contract.md', 'API contract v1');
+  f.write('docs/db-contract.md', 'DB contract');
+  f.write('docs/work-profile.md', 'Reviewed project preferences');
+  f.git('add', '.'); f.git('commit', '-m', 'test: configure context');
+  f.git('branch', '-f', 'main', 'HEAD');
+  startScoped(f, 'api');
+  const first = JSON.parse(f.ok('brief'));
+  assert(first.read.project.includes('docs/api-contract.md'));
+  assert(first.read.project.includes('docs/work-profile.md'));
+  assert(!first.read.project.includes('docs/db-contract.md'));
+  const reference = first.context.find(file => file.path === 'docs/api-contract.md');
+  assert.deepEqual(reference.reasons, ['api 영역 계약']);
+  assert.match(reference.sha256, /^[a-f0-9]{64}$/);
+  f.ok('run', 'all', '--compact');
+  f.write('docs/api-contract.md', 'API contract v2');
+  const second = JSON.parse(f.ok('brief'));
+  assert.notEqual(second.context.find(file => file.path === reference.path).sha256, reference.sha256);
+  assert(second.checks.pending.every(check => check.status === 'stale'));
+  fs.unlinkSync(path.join(f.root, reference.path));
+  assert.equal(JSON.parse(f.ok('brief')).context.find(file => file.path === reference.path).unavailable, true);
+  f.bad(/계약·선호 파일 필요/, 'run', 'all', '--compact');
+});
+
+test('설정은 참조 문서의 탈출 경로·무시된 파일·심볼릭 링크를 거부한다', t => {
+  const f = scopedFixture(t);
+  f.config.scope.areas.api.references = ['../secret.md'];
+  assert.throws(() => validateConfig(f.config), /references/);
+  f.config.scope.areas.api.references = ['docs/api-contract.md'];
+  f.write('project-harness.config.json', f.config);
+  f.write('docs/api-contract.md', 'contract');
+  f.write('.gitignore', 'docs/api-contract.md\n');
+  f.bad(/계약·선호 파일 필요/, 'configure', '--from', 'project-harness.config.json');
+  fs.unlinkSync(path.join(f.root, 'docs/api-contract.md'));
+  fs.symlinkSync(path.join(f.root, 'app.js'), path.join(f.root, 'docs/api-contract.md'));
+  f.bad(/계약·선호 파일 필요/, 'configure', '--from', 'project-harness.config.json');
 });
